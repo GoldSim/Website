@@ -242,7 +242,10 @@ namespace GoldSim.Web.Controllers {
 
       // Replace matches in each attribute
       foreach (var attribute in topic.Attributes.ToList()) {
-        if (Regex.Count(attribute.Value, query, _options) is var matchCount and > 0) {
+        if (
+          attribute is { Key: not null, Value: not null } &&
+          Regex.Count(attribute.Value, query, _options) is var matchCount and > 0
+        ) {
           var result            = Regex.Replace(attribute.Value, query, replace, _options);
           topic.Attributes.SetValue(attribute.Key, result);
           instances             += matchCount;
