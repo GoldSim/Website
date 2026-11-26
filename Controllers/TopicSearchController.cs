@@ -38,12 +38,15 @@ namespace GoldSim.Web.Controllers {
     /// <summary>
     ///   Searches all topics in the supplied <see cref="topicRepository"/> for the <paramref name="query"/>, if provided.
     /// </summary>
+    /// <remarks>
+    ///   Replacements are only previewed; confirmed replacements must be submitted via <see cref="Replace"/>.
+    /// </remarks>
     /// <param name="action">The type of request being submitted, based on <see cref="TopicSearchAction"/>.</param>
     /// <param name="scope">The scope of the topic tree to search; defaults to "Web".</param>
     /// <param name="isRegularExpression">Determines whether the search should support regular expressions; defaults to false.</param>
     /// <param name="query">The search term to look for in each attribute.</param>
     /// <param name="replace">The optional expression to replace all search results with.</param>
-    [HttpGet, HttpPost]
+    [HttpGet]
     [SuppressMessage("Security", "CA3012", Justification = "Internal tool, so source is trusted")]
     public IActionResult Index(
       [FromQuery]TopicSearchAction action,
@@ -113,6 +116,63 @@ namespace GoldSim.Web.Controllers {
       | Show results
       \------------------------------------------------------------------------------------------------------------------------*/
       return View(viewModel);
+
+    }
+
+    /*==========================================================================================================================
+    | REPLACE
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Replaces all matches of the <paramref name="query"/> in the <see cref="topicRepository"/> with the <paramref name=
+    ///   "replace"/> expression, saves the changes, and redirects to the updated search results.
+    /// </summary>
+    /// <remarks>
+    ///   Requires a <c>POST</c> request with a valid antiforgery token, to prevent a link from modifying topics. The number of
+    ///   replacements is passed to the view via <see cref="Controller.TempData"/>, so it is only reported once.
+    /// </remarks>
+    /// <param name="scope">The scope of the topic tree to replace within, as previewed.</param>
+    /// <param name="isRegularExpression">
+    ///   Determines whether the search should support regular expressions; defaults to false.
+    /// </param>
+    /// <param name="query">The search term to look for in each attribute.</param>
+    /// <param name="replace">The optional expression to replace all search results with.</param>
+    [HttpPost, ActionName("Index")]
+    [ValidateAntiForgeryToken]
+    public IActionResult Replace(
+      string scope,
+      bool isRegularExpression = false,
+      string query = null,
+      string replace = null
+    ) {
+
+      /*-------------------------------------------------------------------------------------------------------------------------
+      | Find scope
+      \------------------------------------------------------------------------------------------------------------------------*/
+      var uniqueKey             = $"Root:{scope?.Replace("/", ":", StringComparison.Ordinal).Trim(':')}";
+      var scopedTopic           = topicRepository.Load()?.GetByUniqueKey(uniqueKey);
+
+      /*-------------------------------------------------------------------------------------------------------------------------
+      | Replace topics
+      \------------------------------------------------------------------------------------------------------------------------*/
+      if (scopedTopic is not null && !String.IsNullOrWhiteSpace(query)) {
+        var results             = new Dictionary<AssociatedTopicViewModel, Collection<TopicSearchResult>>();
+        FindReplaceTopics(
+          scopedTopic,
+          isRegularExpression? query : Regex.Escape(query),
+          replace,
+          TopicSearchAction.ReplaceConfirm,
+          results
+        );
+        TempData["ReplacedInstances"] = results.Values.Sum(attributeResults => attributeResults.Count);
+        TempData["ReplacedTopics"] = results.Count;
+      }
+
+      /*-------------------------------------------------------------------------------------------------------------------------
+      | Show results
+      >-------------------------------------------------------------------------------------------------------------------------
+      | Redirecting to the search results retains the query in the URL, and prevents refreshing the page from replacing again.
+      \------------------------------------------------------------------------------------------------------------------------*/
+      return RedirectToAction(nameof(Index), new { scope, isRegularExpression, query, replace });
 
     }
 
