@@ -90,7 +90,7 @@ namespace GoldSim.Web.Controllers {
       | Find the topic with the correct PageID.
       \------------------------------------------------------------------------------------------------------------------------*/
       if (errors.Count is 0 && scopedTopic is not null && !String.IsNullOrWhiteSpace(query)) {
-        FindTopics(scopedTopic, isRegularExpression? query : Regex.Escape(query), replace, results);
+        FindTopics(scopedTopic, isRegularExpression? query : Regex.Escape(query), replace, _options, results);
       }
 
       /*-------------------------------------------------------------------------------------------------------------------------
@@ -153,7 +153,8 @@ namespace GoldSim.Web.Controllers {
         var (instances, topics) = ReplaceTopics(
           scopedTopic,
           isRegularExpression? query : Regex.Escape(query),
-          replace
+          replace,
+          _options
         );
         TempData["ReplacedInstances"] = instances;
         TempData["ReplacedTopics"] = topics;
@@ -178,12 +179,14 @@ namespace GoldSim.Web.Controllers {
     /// <param name="topic">The <see cref="Topic"/> to search within.</param>
     /// <param name="query">The search term to look for in each attribute.</param>
     /// <param name="replace">The expression used to preview the replacement of all search results.</param>
+    /// <param name="options">The <see cref="RegexOptions"/> to apply when searching.</param>
     /// <param name="results">The collection of positive matches.</param>
     [SuppressMessage("Security", "CA3012", Justification = "Risk of RegEx injection acceptable for admin tool")]
     private static void FindTopics(
       Topic topic,
       string query,
       string replace,
+      RegexOptions options,
       Dictionary<AssociatedTopicViewModel, Collection<TopicSearchResult>> results
     ) {
 
@@ -191,7 +194,7 @@ namespace GoldSim.Web.Controllers {
 
       // Search each attribute for the given query
       foreach (var attribute in topic.Attributes.ToList()) {
-        var matches             = Regex.Matches(attribute.Value, query, _options);
+        var matches             = Regex.Matches(attribute.Value, query, options);
         if (matches.Count > 0) {
           topicReference        ??= new() {
             Title               = topic.Title,
@@ -217,7 +220,7 @@ namespace GoldSim.Web.Controllers {
 
       // Recursively find results for each child topic
       foreach (var childTopic in topic.Children) {
-        FindTopics(childTopic, query, replace, results);
+        FindTopics(childTopic, query, replace, options, results);
       }
 
     }
@@ -232,9 +235,10 @@ namespace GoldSim.Web.Controllers {
     /// <param name="topic">The <see cref="Topic"/> to replace within.</param>
     /// <param name="query">The search term to look for in each attribute.</param>
     /// <param name="replace">The expression to replace all search results with.</param>
+    /// <param name="options">The <see cref="RegexOptions"/> to apply when searching.</param>
     /// <returns>The number of instances replaced, and the number of topics that contained them.</returns>
     [SuppressMessage("Security", "CA3012", Justification = "Risk of RegEx injection acceptable for admin tool")]
-    private (int Instances, int Topics) ReplaceTopics(Topic topic, string query, string replace) {
+    private (int Instances, int Topics) ReplaceTopics(Topic topic, string query, string replace, RegexOptions options) {
 
       var instances             = 0;
       var topics                = 0;
@@ -244,9 +248,9 @@ namespace GoldSim.Web.Controllers {
       foreach (var attribute in topic.Attributes.ToList()) {
         if (
           attribute is { Key: not null, Value: not null } &&
-          Regex.Count(attribute.Value, query, _options) is var matchCount and > 0
+          Regex.Count(attribute.Value, query, options) is var matchCount and > 0
         ) {
-          var result            = Regex.Replace(attribute.Value, query, replace, _options);
+          var result            = Regex.Replace(attribute.Value, query, replace, options);
           topic.Attributes.SetValue(attribute.Key, result);
           instances             += matchCount;
           isModified            = true;
@@ -261,7 +265,7 @@ namespace GoldSim.Web.Controllers {
 
       // Recursively replace results for each child topic
       foreach (var childTopic in topic.Children) {
-        var childResult         = ReplaceTopics(childTopic, query, replace);
+        var childResult         = ReplaceTopics(childTopic, query, replace, options);
         instances               += childResult.Instances;
         topics                  += childResult.Topics;
       }
