@@ -30,7 +30,7 @@ namespace GoldSim.Web.Controllers {
     /*==========================================================================================================================
     | PRIVATE VARIABLES
     \-------------------------------------------------------------------------------------------------------------------------*/
-    private const               RegexOptions                    _options = RegexOptions.Compiled | RegexOptions.IgnoreCase;
+    private const               RegexOptions                    _options = RegexOptions.Compiled;
 
     /*==========================================================================================================================
     | INDEX
@@ -44,6 +44,7 @@ namespace GoldSim.Web.Controllers {
     /// <param name="action">The type of request being submitted, based on <see cref="TopicSearchAction"/>.</param>
     /// <param name="scope">The scope of the topic tree to search; defaults to "Web".</param>
     /// <param name="isRegularExpression">Determines whether the search should support regular expressions; defaults to false.</param>
+    /// <param name="isCaseSensitive">Determines whether the search should be case sensitive; defaults to false.</param>
     /// <param name="query">The search term to look for in each attribute.</param>
     /// <param name="replace">The optional expression to replace all search results with.</param>
     [HttpGet]
@@ -52,6 +53,7 @@ namespace GoldSim.Web.Controllers {
       [FromQuery]TopicSearchAction action,
       string scope = "Web",
       bool isRegularExpression = false,
+      bool isCaseSensitive = false,
       string query = null,
       string replace = null
     ) {
@@ -90,7 +92,7 @@ namespace GoldSim.Web.Controllers {
       | Find the topic with the correct PageID.
       \------------------------------------------------------------------------------------------------------------------------*/
       if (errors.Count is 0 && scopedTopic is not null && !String.IsNullOrWhiteSpace(query)) {
-        FindTopics(scopedTopic, isRegularExpression? query : Regex.Escape(query), replace, _options, results);
+        FindTopics(scopedTopic, isRegularExpression? query : Regex.Escape(query), replace, GetOptions(isCaseSensitive), results);
       }
 
       /*-------------------------------------------------------------------------------------------------------------------------
@@ -105,6 +107,7 @@ namespace GoldSim.Web.Controllers {
         Action                  = action,
         Scope                   = scope,
         IsRegularExpression     = isRegularExpression,
+        IsCaseSensitive         = isCaseSensitive,
         Query                   = query,
         Replace                 = replace,
         Results                 = new(results),
@@ -133,6 +136,7 @@ namespace GoldSim.Web.Controllers {
     /// <param name="isRegularExpression">
     ///   Determines whether the search should support regular expressions; defaults to false.
     /// </param>
+    /// <param name="isCaseSensitive">Determines whether the search should be case-sensitive; defaults to false.</param>
     /// <param name="query">The search term to look for in each attribute.</param>
     /// <param name="replace">The optional expression to replace all search results with.</param>
     [HttpPost, ActionName("Index")]
@@ -140,6 +144,7 @@ namespace GoldSim.Web.Controllers {
     public IActionResult Replace(
       string scope,
       bool isRegularExpression = false,
+      bool isCaseSensitive = false,
       string query = null,
       string replace = null
     ) {
@@ -154,7 +159,7 @@ namespace GoldSim.Web.Controllers {
           scopedTopic,
           isRegularExpression? query : Regex.Escape(query),
           replace,
-          _options
+          GetOptions(isCaseSensitive)
         );
         TempData["ReplacedInstances"] = instances;
         TempData["ReplacedTopics"] = topics;
@@ -165,7 +170,7 @@ namespace GoldSim.Web.Controllers {
       >-------------------------------------------------------------------------------------------------------------------------
       | Redirecting to the search results retains the query in the URL, and prevents refreshing the page from replacing again.
       \------------------------------------------------------------------------------------------------------------------------*/
-      return RedirectToAction(nameof(Index), new { scope, isRegularExpression, query, replace });
+      return RedirectToAction(nameof(Index), new { scope, isRegularExpression, isCaseSensitive, query, replace });
 
     }
 
@@ -272,6 +277,22 @@ namespace GoldSim.Web.Controllers {
 
       // Report the total number of replacements
       return (instances, topics);
+
+    }
+
+    /*==========================================================================================================================
+    | GET OPTIONS
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Establishes the <see cref="RegexOptions"/> to use when searching, based on whether the search is case-sensitive.
+    /// </summary>
+    /// <param name="isCaseSensitive">Determines whether the search should be case-sensitive.</param>
+    private static RegexOptions GetOptions(bool isCaseSensitive) {
+
+      /*-------------------------------------------------------------------------------------------------------------------------
+      | Establish options
+      \------------------------------------------------------------------------------------------------------------------------*/
+      return isCaseSensitive? _options : _options | RegexOptions.IgnoreCase;
 
     }
 
