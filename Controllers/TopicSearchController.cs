@@ -65,8 +65,7 @@ namespace GoldSim.Web.Controllers {
       /*-------------------------------------------------------------------------------------------------------------------------
       | Find scope
       \------------------------------------------------------------------------------------------------------------------------*/
-      var uniqueKey             = $"Root:{scope?.Replace("/", ":", StringComparison.Ordinal).Trim(':')}";
-      var scopedTopic           = topicRepository.Load()?.GetByUniqueKey(uniqueKey);
+      var scopedTopic           = GetScopedTopic(scope);
 
       /*-------------------------------------------------------------------------------------------------------------------------
       | Validate inputs
@@ -91,7 +90,7 @@ namespace GoldSim.Web.Controllers {
       | Find the topic with the correct PageID.
       \------------------------------------------------------------------------------------------------------------------------*/
       if (errors.Count is 0 && scopedTopic is not null && !String.IsNullOrWhiteSpace(query)) {
-        FindReplaceTopics(scopedTopic, isRegularExpression? query : Regex.Escape(query), replace, action, results);
+        FindTopics(scopedTopic, isRegularExpression? query : Regex.Escape(query), replace, results);
       }
 
       /*-------------------------------------------------------------------------------------------------------------------------
@@ -146,25 +145,18 @@ namespace GoldSim.Web.Controllers {
     ) {
 
       /*-------------------------------------------------------------------------------------------------------------------------
-      | Find scope
-      \------------------------------------------------------------------------------------------------------------------------*/
-      var uniqueKey             = $"Root:{scope?.Replace("/", ":", StringComparison.Ordinal).Trim(':')}";
-      var scopedTopic           = topicRepository.Load()?.GetByUniqueKey(uniqueKey);
-
-      /*-------------------------------------------------------------------------------------------------------------------------
       | Replace topics
       \------------------------------------------------------------------------------------------------------------------------*/
+      var scopedTopic           = GetScopedTopic(scope);
+
       if (scopedTopic is not null && !String.IsNullOrWhiteSpace(query)) {
-        var results             = new Dictionary<AssociatedTopicViewModel, Collection<TopicSearchResult>>();
-        FindReplaceTopics(
+        var (instances, topics) = ReplaceTopics(
           scopedTopic,
           isRegularExpression? query : Regex.Escape(query),
-          replace,
-          TopicSearchAction.ReplaceConfirm,
-          results
+          replace
         );
-        TempData["ReplacedInstances"] = results.Values.Sum(attributeResults => attributeResults.Count);
-        TempData["ReplacedTopics"] = results.Count;
+        TempData["ReplacedInstances"] = instances;
+        TempData["ReplacedTopics"] = topics;
       }
 
       /*-------------------------------------------------------------------------------------------------------------------------
@@ -177,25 +169,21 @@ namespace GoldSim.Web.Controllers {
     }
 
     /*==========================================================================================================================
-    | REPLACE TOPICS
+    | FIND TOPICS
     \-------------------------------------------------------------------------------------------------------------------------*/
     /// <summary>
     ///   Recursively searches all topics in the <paramref name="topic"/> tree for the supplied <paramref name="query"/> and
-    ///   adds any results to the <paramref name="results"/> set. Optionally replaces the references using the <paramref
-    ///   name="replace"/> expression, if available, and if <paramref name="action"/> is set to <see
-    ///   cref="TopicSearchAction.ReplaceConfirm"/>.
+    ///   adds any results to the <paramref name="results"/> set. Does not modify any topics.
     /// </summary>
     /// <param name="topic">The <see cref="Topic"/> to search within.</param>
     /// <param name="query">The search term to look for in each attribute.</param>
-    /// <param name="replace">The expression to replace all search results with.</param>
-    /// <param name="action">The action being performed.</param>
+    /// <param name="replace">The expression used to preview the replacement of all search results.</param>
     /// <param name="results">The collection of positive matches.</param>
     [SuppressMessage("Security", "CA3012", Justification = "Risk of RegEx injection acceptable for admin tool")]
-    private void FindReplaceTopics(
+    private static void FindTopics(
       Topic topic,
       string query,
       string replace,
-      TopicSearchAction action,
       Dictionary<AssociatedTopicViewModel, Collection<TopicSearchResult>> results
     ) {
 
@@ -224,21 +212,78 @@ namespace GoldSim.Web.Controllers {
               }
             );
           }
-          if (action is TopicSearchAction.ReplaceConfirm) {
-            var result          = Regex.Replace(attribute.Value, query, replace, _options);
-            topic.Attributes.SetValue(attribute.Key, result);
-          }
         }
       }
 
-      if (topicReference is not null && action is TopicSearchAction.ReplaceConfirm) {
+      // Recursively find results for each child topic
+      foreach (var childTopic in topic.Children) {
+        FindTopics(childTopic, query, replace, results);
+      }
+
+    }
+
+    /*==========================================================================================================================
+    | REPLACE TOPICS
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Recursively replaces all matches for the <paramref name="query"/> within the attributes of the <paramref
+    ///   name="topic"/> tree with the <paramref name="replace"/> expression, and saves any modified topics.
+    /// </summary>
+    /// <param name="topic">The <see cref="Topic"/> to replace within.</param>
+    /// <param name="query">The search term to look for in each attribute.</param>
+    /// <param name="replace">The expression to replace all search results with.</param>
+    /// <returns>The number of instances replaced, and the number of topics that contained them.</returns>
+    [SuppressMessage("Security", "CA3012", Justification = "Risk of RegEx injection acceptable for admin tool")]
+    private (int Instances, int Topics) ReplaceTopics(Topic topic, string query, string replace) {
+
+      var instances             = 0;
+      var topics                = 0;
+      var isModified            = false;
+
+      // Replace matches in each attribute
+      foreach (var attribute in topic.Attributes.ToList()) {
+        if (Regex.Count(attribute.Value, query, _options) is var matchCount and > 0) {
+          var result            = Regex.Replace(attribute.Value, query, replace, _options);
+          topic.Attributes.SetValue(attribute.Key, result);
+          instances             += matchCount;
+          isModified            = true;
+        }
+      }
+
+      // Save the topic, if modified
+      if (isModified) {
         topicRepository.Save(topic);
+        topics++;
       }
 
       // Recursively replace results for each child topic
       foreach (var childTopic in topic.Children) {
-        FindReplaceTopics(childTopic, query, replace, action, results);
+        var childResult         = ReplaceTopics(childTopic, query, replace);
+        instances               += childResult.Instances;
+        topics                  += childResult.Topics;
       }
+
+      // Report the total number of replacements
+      return (instances, topics);
+
+    }
+
+    /*==========================================================================================================================
+    | GET SCOPED TOPIC
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Retrieves the <see cref="Topic"/> from the <see cref="topicRepository"/> that corresponds to the <paramref
+    ///   name="scope"/>, if it exists.
+    /// </summary>
+    /// <param name="scope">The scope of the topic tree to search.</param>
+    private Topic GetScopedTopic(string scope) {
+
+      /*-------------------------------------------------------------------------------------------------------------------------
+      | Find scope
+      \------------------------------------------------------------------------------------------------------------------------*/
+      var uniqueKey             = $"Root:{scope?.Replace("/", ":", StringComparison.Ordinal).Trim(':')}";
+
+      return topicRepository.Load()?.GetByUniqueKey(uniqueKey);
 
     }
 
