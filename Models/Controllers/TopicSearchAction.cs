@@ -28,14 +28,6 @@ public enum TopicSearchAction {
   /// <summary>
   ///   Preview a replace action.
   /// </summary>
-  ReplacePreview,
-
-  /*==========================================================================================================================
-  | REPLACE CONFIRMED
-  \-------------------------------------------------------------------------------------------------------------------------*/
-  /// <summary>
-  ///   Confirmed reaction.
-  /// </summary>
-  ReplaceConfirm
+  ReplacePreview
 
 }
