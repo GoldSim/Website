@@ -42,7 +42,7 @@ namespace GoldSim.Web.Controllers {
     ///   Replacements are only previewed; confirmed replacements must be submitted via <see cref="Replace"/>.
     /// </remarks>
     /// <param name="action">The type of request being submitted, based on <see cref="TopicSearchAction"/>.</param>
-    /// <param name="scope">The scope of the topic tree to search; defaults to "Web".</param>
+    /// <param name="scope">The scope of the topic tree to search; defaults to "/Web/".</param>
     /// <param name="isRegularExpression">Determines whether the search should support regular expressions; defaults to false.</param>
     /// <param name="isCaseSensitive">Determines whether the search should be case sensitive; defaults to false.</param>
     /// <param name="query">The search term to look for in each attribute.</param>
@@ -51,7 +51,7 @@ namespace GoldSim.Web.Controllers {
     [SuppressMessage("Security", "CA3012", Justification = "Internal tool, so source is trusted")]
     public IActionResult Index(
       [FromQuery]TopicSearchAction action,
-      string scope = "Web",
+      string scope = "/Web/",
       bool isRegularExpression = false,
       bool isCaseSensitive = false,
       string query = null,

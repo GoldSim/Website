@@ -56,8 +56,8 @@
 
       <label class="form-field">
         <div class="input-group">
-          <span class="input-group-label">https://www.goldsim.com/</span>
-          <input class="input-group-field" type="text" id="Scope" name="Scope" value="@Model.Scope" pattern="^[A-Za-z0-9_\-\/]*$" @(isConfirming ? "disabled" : "") />
+          <span class="input-group-label">https://www.goldsim.com</span>
+          <input class="input-group-field" type="text" id="Scope" name="Scope" value="@Model.Scope" pattern="^[A-Za-z0-9_\-\/]+$" required @(isConfirming ? "disabled" : "") />
         </div>
       </label>
 
@@ -123,8 +123,11 @@
       <div id="SearchResults">
         <h1>Results</h1>
         <ul>
+        @{
+          var scopePath = Model.Scope?.Trim('/');
+        }
         @foreach (var topic in Model.Results.Keys) {
-          var path = topic.WebPath.Replace(Model.Scope, "").Replace("//", "/");
+          var path = String.IsNullOrEmpty(scopePath)? topic.WebPath : topic.WebPath.Replace(scopePath, "").Replace("//", "/");
           var lastSegmentIndex = path.TrimEnd('/').LastIndexOf('/') + 1;
           <li>
             <a class="result-path" href="/OnTopic/Edit/@topic.WebPath" title="@topic.WebPath"><span class="result-path-start">@path[..lastSegmentIndex]</span><span class="result-path-end">@path[lastSegmentIndex..]</span></a>
