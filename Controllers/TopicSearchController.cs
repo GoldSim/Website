@@ -223,8 +223,8 @@ namespace GoldSim.Web.Controllers {
         }
       }
 
-      // Recursively find results for each child topic
-      foreach (var childTopic in topic.Children) {
+      // Recursively find results for each child topic, other than the configuration
+      foreach (var childTopic in topic.Children.Where(IsSearchable)) {
         FindTopics(childTopic, query, replace, options, results);
       }
 
@@ -268,8 +268,8 @@ namespace GoldSim.Web.Controllers {
         topics++;
       }
 
-      // Recursively replace results for each child topic
-      foreach (var childTopic in topic.Children) {
+      // Recursively replace results for each child topic, other than the configuration
+      foreach (var childTopic in topic.Children.Where(IsSearchable)) {
         var childResult         = ReplaceTopics(childTopic, query, replace, options);
         instances               += childResult.Instances;
         topics                  += childResult.Topics;
@@ -279,6 +279,21 @@ namespace GoldSim.Web.Controllers {
       return (instances, topics);
 
     }
+
+    /*==========================================================================================================================
+    | IS SEARCHABLE
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Determines if the <paramref name="topic"/> should be included when recursively searching or replacing, which excludes
+    ///   the root <c>Configuration</c> topic that describes the content types and attributes of the topic tree.
+    /// </summary>
+    /// <remarks>
+    ///   Because the configuration is excluded when it is reached from the root, a search or replacement across the entire
+    ///   topic tree can't modify it by accident. It can still be searched by explicitly including it in the scope, since the
+    ///   search then starts beneath the configuration root.
+    /// </remarks>
+    /// <param name="topic">The <see cref="Topic"/> to evaluate.</param>
+    private static bool IsSearchable(Topic topic) => !(topic.Parent is { Parent: null } && topic.Key is "Configuration");
 
     /*==========================================================================================================================
     | GET OPTIONS
