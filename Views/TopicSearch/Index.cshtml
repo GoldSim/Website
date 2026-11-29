@@ -1,16 +1,23 @@
 ﻿@model TopicSearchViewModel;
+@using Microsoft.AspNetCore.WebUtilities
 
 @section Head {
   <link rel="stylesheet" type="text/css" href="/Shared/Styles/Views/Form.css" asp-append-version="true" />
 }
 
-<div>
+<div id="TopicSearch">
 
   <!-- Form -->
   <section class="panel">
 
     @if (Model.Query is not null) {
+      var instanceCount = Model.Results.Values.Sum(results => results.Count);
       <div style="margin-top: -2rem;">
+        @if (TempData["ReplacedInstances"] is int replacedInstances and > 0 && TempData["ReplacedTopics"] is int replacedTopics) {
+          <blockquote class="success">
+            @pluralize("instance", replacedInstances) across @pluralize("topic", replacedTopics) @(replacedInstances is 1? "was" : "were") successfully updated with the replacement expression.
+          </blockquote>
+        }
         @if (Model.Errors.Count > 0) {
           @foreach(var error in Model.Errors) {
             <blockquote class="stop">
@@ -27,17 +34,12 @@
               break;
             case TopicSearchAction.Search:
               <blockquote class="success">
-                @Model.Results.Count topics were found for the search query.
+                @pluralize("instance", instanceCount) @(instanceCount is 1? "was" : "were") found across @pluralize("topic", Model.Results.Count) for the search query.
               </blockquote>
               break;
             case TopicSearchAction.ReplacePreview:
               <blockquote class="stop">
-                @Model.Results.Count topics will be updated with the replacement expression. If the results look right, click "Replace" again to confirm.
-              </blockquote>
-              break;
-            case TopicSearchAction.ReplaceConfirm:
-              <blockquote class="success">
-                @Model.Results.Count topics were successfully updated with the replacement expression.
+                @pluralize("instance", instanceCount) across @pluralize("topic", Model.Results.Count) will be updated with the replacement expression. If the results look right, click "Replace" again to confirm.
               </blockquote>
               break;
             default:
@@ -46,43 +48,70 @@
   </div>
     }
 
+    @{
+      var isConfirming = Model.Action is TopicSearchAction.ReplacePreview && Model.Query is not null;
+    }
+
     <form id="SearchResultSearchForm" action="/TopicSearch/">
 
       <label class="form-field">
         <div class="input-group">
-          <span class="input-group-label">https://www.goldsim.com/</span>
-          <input class="input-group-field" type="text" id="Scope" name="Scope" value="@Model.Scope" pattern="^[A-Za-z0-9_\-\/]*$" />
+          <span class="input-group-label">https://www.goldsim.com</span>
+          <input class="input-group-field" type="text" id="Scope" name="Scope" value="@Model.Scope" pattern="^[A-Za-z0-9_\-\/]+$" required @(isConfirming ? "disabled" : "") />
         </div>
       </label>
 
       <label class="form-field">
         Query
-        <input type="search" name="Query" value="@Model.Query" />
+        <input type="search" name="Query" value="@Model.Query" @(isConfirming ? "disabled" : "") />
       </label>
 
       @if (Model.Query is not null) {
         <label class="form-field">
           Replacement Expression
-          <input type="text" name="Replace" value="@Model.Replace" @(Model.Action is TopicSearchAction.ReplaceConfirm? "disabled" : "") />
+          <input type="text" name="Replace" value="@Model.Replace" @(isConfirming ? "disabled" : "") />
         </label>
       }
 
-      <div class="checkbox">
-        <input type="checkbox" id="IsRegularExpression" name="IsRegularExpression" value="true" @(Model.IsRegularExpression ? "checked" : "")>
-        <label for="IsRegularExpression">Use <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference">regular expressions</a>.</label>
+      <div class="options">
+        <div class="checkbox">
+          <input type="checkbox" id="IsRegularExpression" name="IsRegularExpression" value="true" @(Model.IsRegularExpression ? "checked" : "") @(isConfirming ? "disabled" : "")>
+          <label for="IsRegularExpression">Use <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference">regular expressions</a>.</label>
+        </div>
+        <div class="checkbox">
+          <input type="checkbox" id="IsCaseSensitive" name="IsCaseSensitive" value="true" @(Model.IsCaseSensitive ? "checked" : "") @(isConfirming ? "disabled" : "")>
+          <label for="IsCaseSensitive">Case sensitive.</label>
+        </div>
       </div>
 
-      <button class="button primary large" type="submit" name="Action" value="Search">Search</button>
+      @if (isConfirming) {
+        <a class="button large secondary" href="@cancelUrl()">Cancel</a>
+      }
+      else {
+        <button class="button primary large" type="submit" name="Action" value="Search">Search</button>
+      }
 
       @if (Model.Action is TopicSearchAction.Search && Model.Query is not null) {
         <button class="button primary large success" type="submit" name="Action" value="ReplacePreview" @(Model.Results.Count is 0 ? "disabled" : "")>Replace</button>
       }
 
-      @if (Model.Action is TopicSearchAction.ReplacePreview && Model.Query is not null) {
-        <button class="button primary large alert" type="submit" name="Action" value="ReplaceConfirm" @(Model.Results.Count is 0 ? "disabled" : "")>Replace</button>
+      @if (isConfirming) {
+        <button class="button primary large alert" type="submit" form="ReplaceConfirmForm" @(Model.Results.Count is 0 ? "disabled" : "")>Replace</button>
       }
 
     </form>
+
+    <!-- Confirm replacement (POST, to confirm exactly what was previewed) -->
+    @if (isConfirming) {
+      <form id="ReplaceConfirmForm" method="post" action="/TopicSearch/">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Scope" value="@Model.Scope" />
+        <input type="hidden" name="Query" value="@Model.Query" />
+        <input type="hidden" name="Replace" value="@Model.Replace" />
+        <input type="hidden" name="IsRegularExpression" value="@Model.IsRegularExpression.ToString().ToLowerInvariant()" />
+        <input type="hidden" name="IsCaseSensitive" value="@Model.IsCaseSensitive.ToString().ToLowerInvariant()" />
+      </form>
+    }
 
   </section>
 
@@ -94,9 +123,14 @@
       <div id="SearchResults">
         <h1>Results</h1>
         <ul>
+        @{
+          var scopePath = Model.Scope?.Trim('/');
+        }
         @foreach (var topic in Model.Results.Keys) {
+          var path = String.IsNullOrEmpty(scopePath)? topic.WebPath : topic.WebPath.Replace(scopePath, "").Replace("//", "/");
+          var lastSegmentIndex = path.TrimEnd('/').LastIndexOf('/') + 1;
           <li>
-            <a href="/OnTopic/Edit/@topic.WebPath">@topic.WebPath.Replace(Model.Scope, "").Replace("//", "/")</a>
+            <a class="result-path" href="/OnTopic/Edit/@topic.WebPath" title="@topic.WebPath"><span class="result-path-start">@path[..lastSegmentIndex]</span><span class="result-path-end">@path[lastSegmentIndex..]</span></a>
             @if (!Model.IsRegularExpression) {
               var attributes = Model.Results[topic].GroupBy(t => t.AttributeKey).Select(g => new { g.Key, Count = g.Count()}).OrderBy(x => x.Count).ToList();
               if (attributes.Count is 1) {
@@ -136,6 +170,23 @@
 
 @{
   string pluralize(string label, int count) => count + " " + label + (count > 1? "s" : "");
+
+  // Returns to the search results for the current query, without replacing anything
+  string cancelUrl() {
+
+    // Retain all of the current values, since they are already in the query string
+    var parameters = Context.Request.Query.ToDictionary(
+      parameter => parameter.Key,
+      parameter => parameter.Value.ToString(),
+      StringComparer.OrdinalIgnoreCase
+    );
+
+    // Return to the search results, instead of the replacement preview
+    parameters["Action"] = "Search";
+
+    return QueryHelpers.AddQueryString("/TopicSearch/", parameters);
+
+  }
 }
 
 <!--
