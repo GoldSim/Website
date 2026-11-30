@@ -459,6 +459,10 @@ namespace GoldSim.Web.Areas.Forms.Controllers {
     /// <summary>
     ///   Retrieves a list of form values from the <see cref="ControllerContext"/> and returns it as dictionary.
     /// </summary>
+    /// <remarks>
+    ///   Only fields that were bound to the binding model, and thus have an entry in the <see cref="ModelState"/>, are included.
+    ///   This excludes any additional fields added to the request.
+    /// </remarks>
     private Dictionary<string, string> GetFormValues() {
 
       /*------------------------------------------------------------------------------------------------------------------------
@@ -480,6 +484,12 @@ namespace GoldSim.Web.Areas.Forms.Controllers {
         if (field.EndsWith("RecaptchaToken", StringComparison.OrdinalIgnoreCase)) {
           continue;
         }
+
+        // Skip fields that weren't bound to the binding model
+        if (!ModelState.ContainsKey(field)) {
+          continue;
+        }
+
         var fieldName = field.Replace("_", ".", StringComparison.Ordinal).Replace("BindingModel.", "", StringComparison.Ordinal);
         HttpContext.Request.Form.TryGetValue(field, out var fieldValues);
         if (fieldValues.Count > 1 && fieldValues[0] is "true") {
