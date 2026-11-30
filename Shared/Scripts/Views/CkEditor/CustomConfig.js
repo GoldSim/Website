@@ -21,6 +21,7 @@ CKEDITOR.editorConfig = function(config) {
   config.allowedContent         = true;
   config.baseHref               = '/';
   config.skin                   = 'moono-lisa';
+  config.versionCheck           = false;
   config.resize_maxWidth        = '800';
   config.fillEmptyBlocks        = false;
   config.shiftEnterMode         = CKEDITOR.ENTER_BR;
