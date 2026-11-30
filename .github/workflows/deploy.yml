@@ -1,0 +1,96 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '26.x'
+
+    - run: npm install
+
+    - run: npx gulp
+
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '11.0.x'
+
+    - name: Configure the Ignia NuGet feed
+      run: dotnet nuget update source Ignia --configfile NuGet.config --username GitHubActions --password "${{ secrets.ARTIFACTS_PAT }}" --store-password-in-clear-text
+
+    - run: dotnet restore GoldSim.Web.csproj --configfile NuGet.config
+
+    - run: dotnet publish GoldSim.Web.csproj --configuration Release --output ./publish --no-restore
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: publish
+        path: ./publish
+
+  deploy-test:
+    needs: build
+    runs-on: windows-latest
+    environment: GoldSimWebTest
+    concurrency:
+      group: deploy-GoldSimWebTest
+      cancel-in-progress: false
+
+    steps:
+
+    - uses: actions/download-artifact@v4
+      with:
+        name: publish
+        path: ./publish
+
+    - uses: azure/login@v2
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    - uses: azure/webapps-deploy@v3
+      with:
+        app-name: GoldSimWebTest
+        package: ./publish
+
+  deploy-production:
+    if: github.ref == 'refs/heads/master'
+    needs: deploy-test
+    runs-on: windows-latest
+    environment: GoldSimWeb
+    concurrency:
+      group: deploy-GoldSimWeb
+      cancel-in-progress: false
+
+    steps:
+
+    - uses: actions/download-artifact@v4
+      with:
+        name: publish
+        path: ./publish
+
+    - uses: azure/login@v2
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    - uses: azure/webapps-deploy@v3
+      with:
+        app-name: GoldSimWeb
+        package: ./publish
