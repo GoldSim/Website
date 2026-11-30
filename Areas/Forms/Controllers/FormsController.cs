@@ -6,6 +6,7 @@
 using System.Globalization;
 using System.Net.Mail;
 using System.Text;
+using System.Text.Encodings.Web;
 using GoldSim.Web.Areas.Forms.HubSpot;
 using GoldSim.Web.Areas.Forms.Models;
 using GoldSim.Web.Areas.Forms.Models.Partials;
@@ -367,8 +368,9 @@ namespace GoldSim.Web.Areas.Forms.Controllers {
       | Loop over form values
       \-----------------------------------------------------------------------------------------------------------------------*/
       foreach (var field in GetFormValues()) {
-        var fieldName = ToTitleCase(field.Key.Replace(".", ": ", StringComparison.Ordinal));
-        output.Append(CultureInfo.InvariantCulture, $"<b>{fieldName}:</b> {field.Value}<br />");
+        var fieldName = HtmlEncoder.Default.Encode(ToTitleCase(field.Key.Replace(".", ": ", StringComparison.Ordinal)));
+        var fieldValue = HtmlEncoder.Default.Encode(field.Value);
+        output.Append(CultureInfo.InvariantCulture, $"<b>{fieldName}:</b> {fieldValue}<br />");
       }
 
       /*------------------------------------------------------------------------------------------------------------------------
