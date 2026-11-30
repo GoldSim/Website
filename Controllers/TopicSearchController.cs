@@ -30,7 +30,12 @@ namespace GoldSim.Web.Controllers {
     /*==========================================================================================================================
     | PRIVATE VARIABLES
     \-------------------------------------------------------------------------------------------------------------------------*/
-    private const               RegexOptions                    _options = RegexOptions.Compiled;
+    private const               RegexOptions                    _options                        = RegexOptions.Compiled;
+
+    /// <summary>
+    ///   The maximum time allowed for each regular expression match, so that a slow pattern can't tie up the server.
+    /// </summary>
+    private static readonly     TimeSpan                        _matchTimeout                   = TimeSpan.FromSeconds(2);
 
     /*==========================================================================================================================
     | INDEX
@@ -92,7 +97,21 @@ namespace GoldSim.Web.Controllers {
       | Find the topic with the correct PageID.
       \------------------------------------------------------------------------------------------------------------------------*/
       if (errors.Count is 0 && scopedTopic is not null && !String.IsNullOrWhiteSpace(query)) {
-        FindTopics(scopedTopic, isRegularExpression? query : Regex.Escape(query), replace, GetOptions(isCaseSensitive), results);
+
+        // Report a pattern that takes too long to evaluate as an error, instead of showing partial results
+        try {
+          FindTopics(
+            scopedTopic,
+            isRegularExpression? query : Regex.Escape(query),
+            replace,
+            GetOptions(isCaseSensitive),
+            results
+          );
+        }
+        catch (RegexMatchTimeoutException) {
+          errors.Add("The regular expression took too long to evaluate. Please simplify it.");
+        }
+
       }
 
       /*-------------------------------------------------------------------------------------------------------------------------
@@ -130,7 +149,9 @@ namespace GoldSim.Web.Controllers {
     /// </summary>
     /// <remarks>
     ///   Requires a <c>POST</c> request with a valid antiforgery token, to prevent a link from modifying topics. The number of
-    ///   replacements is passed to the view via <see cref="Controller.TempData"/>, so it is only reported once.
+    ///   replacements is passed to the view via <see cref="Controller.TempData"/>, so it is only reported once. If a match takes
+    ///   too long to evaluate, replacing stops, and the search results report the timeout. Any topics already saved by then
+    ///   remain modified.
     /// </remarks>
     /// <param name="scope">The scope of the topic tree to replace within, as previewed.</param>
     /// <param name="isRegularExpression">
@@ -155,14 +176,22 @@ namespace GoldSim.Web.Controllers {
       var scopedTopic           = GetScopedTopic(scope);
 
       if (scopedTopic is not null && !String.IsNullOrWhiteSpace(query)) {
-        var (instances, topics) = ReplaceTopics(
-          scopedTopic,
-          isRegularExpression? query : Regex.Escape(query),
-          replace,
-          GetOptions(isCaseSensitive)
-        );
-        TempData["ReplacedInstances"] = instances;
-        TempData["ReplacedTopics"] = topics;
+
+        // Stop replacing if a pattern takes too long to evaluate
+        try {
+          var (instances, topics) = ReplaceTopics(
+            scopedTopic,
+            isRegularExpression? query : Regex.Escape(query),
+            replace,
+            GetOptions(isCaseSensitive)
+          );
+          TempData["ReplacedInstances"] = instances;
+          TempData["ReplacedTopics"] = topics;
+        }
+        catch (RegexMatchTimeoutException) {
+          // The redirect to the search results, below, reports the timeout, since they evaluate the same pattern
+        }
+
       }
 
       /*-------------------------------------------------------------------------------------------------------------------------
@@ -186,6 +215,7 @@ namespace GoldSim.Web.Controllers {
     /// <param name="replace">The expression used to preview the replacement of all search results.</param>
     /// <param name="options">The <see cref="RegexOptions"/> to apply when searching.</param>
     /// <param name="results">The collection of positive matches.</param>
+    /// <exception cref="RegexMatchTimeoutException">Thrown if any match takes longer than the timeout.</exception>
     [SuppressMessage("Security", "CA3012", Justification = "Risk of RegEx injection acceptable for admin tool")]
     private static void FindTopics(
       Topic topic,
@@ -199,7 +229,7 @@ namespace GoldSim.Web.Controllers {
 
       // Search each attribute for the given query
       foreach (var attribute in topic.Attributes.ToList()) {
-        var matches             = Regex.Matches(attribute.Value, query, options);
+        var matches             = Regex.Matches(attribute.Value, query, options, _matchTimeout);
         if (matches.Count > 0) {
           topicReference        ??= new() {
             Title               = topic.Title,
@@ -242,6 +272,7 @@ namespace GoldSim.Web.Controllers {
     /// <param name="replace">The expression to replace all search results with.</param>
     /// <param name="options">The <see cref="RegexOptions"/> to apply when searching.</param>
     /// <returns>The number of instances replaced, and the number of topics that contained them.</returns>
+    /// <exception cref="RegexMatchTimeoutException">Thrown if any match takes longer than the timeout.</exception>
     [SuppressMessage("Security", "CA3012", Justification = "Risk of RegEx injection acceptable for admin tool")]
     private (int Instances, int Topics) ReplaceTopics(Topic topic, string query, string replace, RegexOptions options) {
 
@@ -253,9 +284,9 @@ namespace GoldSim.Web.Controllers {
       foreach (var attribute in topic.Attributes.ToList()) {
         if (
           attribute is { Key: not null, Value: not null } &&
-          Regex.Count(attribute.Value, query, options) is var matchCount and > 0
+          Regex.Count(attribute.Value, query, options, _matchTimeout) is var matchCount and > 0
         ) {
-          var result            = Regex.Replace(attribute.Value, query, replace, options);
+          var result            = Regex.Replace(attribute.Value, query, replace, options, _matchTimeout);
           topic.Attributes.SetValue(attribute.Key, result);
           instances             += matchCount;
           isModified            = true;
