@@ -5,6 +5,7 @@
 \=============================================================================================================================*/
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
 using Microsoft.AspNetCore.StaticFiles;
@@ -152,6 +153,16 @@ app.MapControllerRoute(
 );
 
 app.MapTopicEditorRoute().RequireAuthorization();               // OnTopic/{action}/{**path}
+
+//Require authorization for the editor on every route, since e.g. the area routes below also match it
+app.MapControllers().Add(endpoint => {
+  var isEditor                  = endpoint.Metadata.OfType<ControllerActionDescriptor>().Any(action =>
+    action.RouteValues.TryGetValue("area", out var area) && "Editor".Equals(area, StringComparison.OrdinalIgnoreCase)
+  );
+  if (isEditor) {
+    endpoint.Metadata.Add(new AuthorizeAttribute());
+  }
+});
 
 app.MapImplicitAreaControllerRoute();                           // {area:exists}/{action=Index}
 app.MapDefaultAreaControllerRoute();                            // {area:exists}/{controller}/{action=Index}/{id?}
