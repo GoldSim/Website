@@ -4,8 +4,7 @@
 | Project       Website
 \=============================================================================================================================*/
 using Braintree;
-using OnTopic;
-using OnTopic.AspNetCore.Mvc;
+using Braintree.Exceptions;
 
 namespace GoldSim.Web.Areas.Payments.Services {
 
@@ -24,10 +23,7 @@ namespace GoldSim.Web.Areas.Payments.Services {
     | PRIVATE VARIABLES
     \-------------------------------------------------------------------------------------------------------------------------*/
     private                     IBraintreeGateway               _braintreeGateway;
-    private readonly            ITopicRepository                _topicRepository;
     private readonly            IConfiguration                  _configuration;
-    private readonly            RouteData                       _routeData;
-    private const               string                          _environment                    = "production";
 
     /*==========================================================================================================================
     | CONSTRUCTOR
@@ -36,10 +32,9 @@ namespace GoldSim.Web.Areas.Payments.Services {
     ///   Establishes a new instance of the <see cref="BraintreeConfiguration"/>, including any shared dependencies to be used
     ///   across instances of controllers.
     /// </summary>
-    internal BraintreeConfiguration(ITopicRepository topicRepository, IConfiguration configuration, RouteData routeData) {
-      _topicRepository          = topicRepository;
+    /// <param name="configuration">The application configuration, which contains the Braintree settings.</param>
+    internal BraintreeConfiguration(IConfiguration configuration) {
       _configuration            = configuration;
-      _routeData                = routeData;
     }
 
     /*==========================================================================================================================
@@ -48,10 +43,17 @@ namespace GoldSim.Web.Areas.Payments.Services {
     /// <summary>
     ///   Instantiates the Braintree communication gateway, utilizing the appropriate Braintree environment and API credentials.
     /// </summary>
+    /// <remarks>
+    ///   The Braintree environment is read from <c>Braintree:Environment</c>, and defaults to <c>production</c>. Test sites can
+    ///   optionally set it to <c>sandbox</c>, along with credentials for the Braintree sandbox.
+    /// </remarks>
     /// <returns>The configured Braintree payments gateway.</returns>
+    /// <exception cref="ConfigurationException">
+    ///   Thrown if the Braintree environment isn't supported, or if any of the API credentials are missing.
+    /// </exception>
     private BraintreeGateway CreateGateway() =>
       new(
-        Braintree.Environment.ParseEnvironment(_environment),
+        Braintree.Environment.ParseEnvironment(GetConfigurationSetting("Environment", "production")),
         GetConfigurationSetting("MerchantId"),
         GetConfigurationSetting("PublicKey"),
         GetConfigurationSetting("PrivateKey")
@@ -67,50 +69,26 @@ namespace GoldSim.Web.Areas.Payments.Services {
     | GET CONFIGURATION SETTING
     \-------------------------------------------------------------------------------------------------------------------------*/
     /// <summary>
-    ///   Gets the configuration value by first checking the local property, and then falling back to other configuration
-    ///   sources.
+    ///   Gets a Braintree setting from the application configuration, falling back to a default value if it isn't set.
     /// </summary>
     /// <remarks>
-    ///   Fallback configuration sources include, in order, the <see cref="Topic"/>, the <see cref="System.Environment"/>, and,
-    ///   finally, the application configuration (i.e., the <see cref="IConfiguration"/> provider).
+    ///   Settings are read from the <c>Braintree</c> section of the <see cref="IConfiguration"/> provider, which includes
+    ///   environment variables and, during development, user secrets.
     /// </remarks>
-    /// <returns>The configured value for the given variable.</returns>
+    /// <param name="setting">The name of the setting within the <c>Braintree</c> section, such as <c>MerchantId</c>.</param>
+    /// <param name="defaultValue">The value to return if the setting is missing or empty.</param>
+    /// <returns>The configured value for the given setting.</returns>
     private string GetConfigurationSetting(string setting, string defaultValue = null) {
 
       /*------------------------------------------------------------------------------------------------------------------------
-      | Establish variables
+      | Get setting from the application configuration
       \-----------------------------------------------------------------------------------------------------------------------*/
-      var paymentsTopic         = _topicRepository.Load(_routeData);
-      var environmentVariable   = _environment.Equals("sandbox", StringComparison.OrdinalIgnoreCase) ? "Development" : "Production";
-      var compositeVariable     = $"Braintree:{environmentVariable}:{setting}";
-      var compositeAttributeKey = $"Braintree{environmentVariable}{setting}";
-      var value                 = defaultValue;
+      var value                 = _configuration[$"Braintree:{setting}"];
 
       /*------------------------------------------------------------------------------------------------------------------------
-      | Get API credentials from Payments Topic
+      | Return the configured value
       \-----------------------------------------------------------------------------------------------------------------------*/
-      if (String.IsNullOrEmpty(value)) {
-        value = paymentsTopic.Attributes.GetValue(compositeAttributeKey);
-      }
-
-      /*------------------------------------------------------------------------------------------------------------------------
-      | Get API credentials from Environment Variables
-      \-----------------------------------------------------------------------------------------------------------------------*/
-      if (String.IsNullOrEmpty(value)) {
-        value = System.Environment.GetEnvironmentVariable(compositeVariable);
-      }
-
-      /*------------------------------------------------------------------------------------------------------------------------
-      | Get API credentials from the application configuration
-      \-----------------------------------------------------------------------------------------------------------------------*/
-      if (String.IsNullOrEmpty(value)) {
-        value = _configuration.GetValue<string>(compositeVariable);
-      }
-
-      /*------------------------------------------------------------------------------------------------------------------------
-      | Return the Braintree API gateway
-      \-----------------------------------------------------------------------------------------------------------------------*/
-      return value;
+      return String.IsNullOrEmpty(value) ? defaultValue : value;
 
     }
 
