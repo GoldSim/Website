@@ -209,7 +209,7 @@ namespace GoldSim.Web {
         nameof(PaymentsController) => new PaymentsController(
             _topicRepository,
             _topicMappingService,
-            new BraintreeConfiguration(_topicRepository, _configuration, context.RouteData),
+            new BraintreeConfiguration(_configuration),
             _smtpService,
             _requestValidator
           ),

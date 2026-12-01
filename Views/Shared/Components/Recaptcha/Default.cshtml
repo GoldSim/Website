@@ -12,13 +12,21 @@
       var $tokenField           = $("#reCaptchaToken");
       var $form                 = $($tokenField.get(0).form);
       var $button               = $form.find("input[type='submit']");
+      var isSubmitting          = false;
 
       grecaptcha.ready(function() {
         $button.prop("disabled", false);
         $form.submit(function(event) {
           event.preventDefault();
           var form = this;
+
+          // Ignore repeat submissions, and wait for pending remote validation, which resubmits the form once it completes
+          if (isSubmitting || $form.validate().pendingRequest > 0) {
+            return;
+          }
+
           if ($form.valid()) {
+            isSubmitting = true;
             $button.prop("disabled", true);
             grecaptcha.execute('@Model.SiteKey', { action: '@Model.Action' }).then(function(token) {
               $tokenField.val(token);

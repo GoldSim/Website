@@ -6,6 +6,7 @@
 using System.Globalization;
 using System.Net.Mail;
 using System.Text;
+using System.Text.Encodings.Web;
 using GoldSim.Web.Areas.Forms.HubSpot;
 using GoldSim.Web.Areas.Forms.Models;
 using GoldSim.Web.Areas.Forms.Models.Partials;
@@ -367,8 +368,9 @@ namespace GoldSim.Web.Areas.Forms.Controllers {
       | Loop over form values
       \-----------------------------------------------------------------------------------------------------------------------*/
       foreach (var field in GetFormValues()) {
-        var fieldName = ToTitleCase(field.Key.Replace(".", ": ", StringComparison.Ordinal));
-        output.Append(CultureInfo.InvariantCulture, $"<b>{fieldName}:</b> {field.Value}<br />");
+        var fieldName = HtmlEncoder.Default.Encode(ToTitleCase(field.Key.Replace(".", ": ", StringComparison.Ordinal)));
+        var fieldValue = HtmlEncoder.Default.Encode(field.Value);
+        output.Append(CultureInfo.InvariantCulture, $"<b>{fieldName}:</b> {fieldValue}<br />");
       }
 
       /*------------------------------------------------------------------------------------------------------------------------
@@ -457,6 +459,10 @@ namespace GoldSim.Web.Areas.Forms.Controllers {
     /// <summary>
     ///   Retrieves a list of form values from the <see cref="ControllerContext"/> and returns it as dictionary.
     /// </summary>
+    /// <remarks>
+    ///   Only fields that were bound to the binding model, and thus have an entry in the <see cref="ModelState"/>, are included.
+    ///   This excludes any additional fields added to the request.
+    /// </remarks>
     private Dictionary<string, string> GetFormValues() {
 
       /*------------------------------------------------------------------------------------------------------------------------
@@ -478,6 +484,12 @@ namespace GoldSim.Web.Areas.Forms.Controllers {
         if (field.EndsWith("RecaptchaToken", StringComparison.OrdinalIgnoreCase)) {
           continue;
         }
+
+        // Skip fields that weren't bound to the binding model
+        if (!ModelState.ContainsKey(field)) {
+          continue;
+        }
+
         var fieldName = field.Replace("_", ".", StringComparison.Ordinal).Replace("BindingModel.", "", StringComparison.Ordinal);
         HttpContext.Request.Form.TryGetValue(field, out var fieldValues);
         if (fieldValues.Count > 1 && fieldValues[0] is "true") {

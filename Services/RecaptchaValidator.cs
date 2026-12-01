@@ -60,9 +60,15 @@ namespace GoldSim.Web.Services {
 
       /*------------------------------------------------------------------------------------------------------------------------
       | Retrieve value
+      >-------------------------------------------------------------------------------------------------------------------------
+      | The secret and token are sent as form data, instead of in the query string, so they aren't recorded as part of the URL
+      | in e.g. logs or telemetry.
       \-----------------------------------------------------------------------------------------------------------------------*/
-      var uri                   = new Uri($"{_serviceUrl}?secret={_secret}&response={requestToken}");
-      var httpResponse          = await _client.GetAsync(uri).ConfigureAwait(true);
+      using var content         = new FormUrlEncodedContent([
+        new("secret", _secret),
+        new("response", requestToken)
+      ]);
+      var httpResponse          = await _client.PostAsync(new Uri(_serviceUrl), content).ConfigureAwait(true);
 
       /*------------------------------------------------------------------------------------------------------------------------
       | Validate response

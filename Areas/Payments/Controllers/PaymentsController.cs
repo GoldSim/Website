@@ -117,7 +117,7 @@ namespace GoldSim.Web.Areas.Payments.Controllers {
     \-------------------------------------------------------------------------------------------------------------------------*/
     /// <summary>
     ///   Provides access to a view associated with the current topic's Content Type, if appropriate, view (as defined by the
-    ///   query string or topic's view.
+    ///   query string or topic's view).
     /// </summary>
     /// <returns>A view associated with the requested topic's Content Type and view.</returns>
     [HttpGet, HttpHead]
@@ -150,13 +150,10 @@ namespace GoldSim.Web.Areas.Payments.Controllers {
       // of ModelState.IsValid, but it doesn't appear to be. As a result, it needs to be revalidated here.
       Contract.Requires(bindingModel, nameof(bindingModel));
       var invoice               = GetInvoice(bindingModel.InvoiceNumber);
-      var invoiceAmount         = invoice.Attributes.GetDouble("InvoiceAmount", 1.00);
-      // ReSharper disable once ConditionIsAlwaysTrueOrFalse
       if (invoice is null) {
-        // ReSharper disable once HeuristicUnreachableCode
         ModelState.AddModelError("InvoiceAmount", $"The invoice #{bindingModel.InvoiceNumber} is not valid.");
       }
-      else if (Math.Abs(invoiceAmount - bindingModel.InvoiceAmount) > 1e-10) {
+      else if (Math.Abs(invoice.Attributes.GetDouble("InvoiceAmount", 1.00) - bindingModel.InvoiceAmount) > 1e-10) {
         ModelState.AddModelError(
           "InvoiceAmount",
           $"The invoice {bindingModel.InvoiceNumber} is correct, but doesn't match the expected invoice amount. Please " +
@@ -167,7 +164,7 @@ namespace GoldSim.Web.Areas.Payments.Controllers {
       /*------------------------------------------------------------------------------------------------------------------------
       | Validate binding model
       \-----------------------------------------------------------------------------------------------------------------------*/
-      if (!ModelState.IsValid) {
+      if (!ModelState.IsValid || invoice is null) {
         return TopicView(await GetViewModel(bindingModel).ConfigureAwait(true));
       }
 
@@ -326,7 +323,7 @@ namespace GoldSim.Web.Areas.Payments.Controllers {
       var existingInvoice       = GetInvoice(invoiceNumber);
       if (existingInvoice is null) {
         return Json(
-          $"The invoice number {invoiceNumber} is not valid. Please recheck your invoice numer. " +
+          $"The invoice number {invoiceNumber} is not valid. Please recheck your invoice number. " +
           $"If it is confirmed to be correct, contact GoldSim."
         );
       }
@@ -343,8 +340,8 @@ namespace GoldSim.Web.Areas.Payments.Controllers {
     ///   This is separated from <see cref="VerifyInvoiceNumber(Int32?)"/> so that we can return a distinct error for the
     ///   <c>InvoiceNumber</c> and <c>InvoiceAmount</c>. To achieve this, the <see cref="VerifyInvoiceAmount(Int32?, Double?)"/>
     ///   action ignores errors that are picked up by the <see cref="VerifyInvoiceNumber(Int32?)"/>. That said, the methods are,
-    ///   by some necessity, redundant since we must first validate the <c>InvoiceNumber</c> before we can lookup the associated
-    ///   <c>InvoiceAmount</c>.
+    ///   by some necessity, redundant since we must first validate the <c>InvoiceNumber</c> before we can look up the
+    ///   associated <c>InvoiceAmount</c>.
     /// </remarks>
     [HttpGet, HttpHead]
     public IActionResult VerifyInvoiceAmount(

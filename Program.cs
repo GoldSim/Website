@@ -5,6 +5,7 @@
 \=============================================================================================================================*/
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
 using Microsoft.AspNetCore.StaticFiles;
@@ -12,6 +13,7 @@ using GoldSim.Web;
 using OnTopic.AspNetCore.Mvc;
 using OnTopic.AspNetCore.Mvc.Controllers;
 using OnTopic.Editor.AspNetCore;
+using OnTopic.Editor.AspNetCore.Controllers;
 
 using HeaderNames = Microsoft.Net.Http.Headers.HeaderNames;
 
@@ -127,6 +129,36 @@ app.UseCors("default");
 //app.UseResponseCaching();
 
 /*------------------------------------------------------------------------------------------------------------------------------
+| Configure: Cross-site protection for the editor
+>-------------------------------------------------------------------------------------------------------------------------------
+| Only accept changes through the OnTopic Editor from this site's own pages, as reported by the browser's Sec-Fetch-Site header.
+| This covers every POST request, as well as Delete and SetVersion, which also accept GET requests. Requests without the header,
+| such as from older browsers, are still allowed, so that a proxy that removes it can't break the editor.
+\-----------------------------------------------------------------------------------------------------------------------------*/
+app.Use(async (context, next) => {
+
+  //Identify changes through the editor
+  var action                    = context.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>();
+  var isEditorChange            = action is not null &&
+                                  action.ControllerTypeInfo.AsType() == typeof(EditorController) &&
+                                  (
+                                    HttpMethods.IsPost(context.Request.Method) ||
+                                    action.ActionName is "Delete" or "SetVersion"
+                                  );
+
+  //Reject changes that didn't come from this site's own pages
+  var fetchSite                 = context.Request.Headers["Sec-Fetch-Site"].ToString();
+  if (isEditorChange && fetchSite is not ("" or "same-origin")) {
+    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+    return;
+  }
+
+  //Continue processing the request
+  await next(context).ConfigureAwait(true);
+
+});
+
+/*------------------------------------------------------------------------------------------------------------------------------
 | Configure: Routes
 \-----------------------------------------------------------------------------------------------------------------------------*/
 AppContext.SetSwitch("Microsoft.AspNetCore.Routing.UseCorrectCatchAllBehavior", true);
@@ -152,6 +184,16 @@ app.MapControllerRoute(
 );
 
 app.MapTopicEditorRoute().RequireAuthorization();               // OnTopic/{action}/{**path}
+
+//Require authorization for the editor on every route, since e.g. the area routes below also match it
+app.MapControllers().Add(endpoint => {
+  var isEditor                  = endpoint.Metadata.OfType<ControllerActionDescriptor>().Any(action =>
+    action.RouteValues.TryGetValue("area", out var area) && "Editor".Equals(area, StringComparison.OrdinalIgnoreCase)
+  );
+  if (isEditor) {
+    endpoint.Metadata.Add(new AuthorizeAttribute());
+  }
+});
 
 app.MapImplicitAreaControllerRoute();                           // {area:exists}/{action=Index}
 app.MapDefaultAreaControllerRoute();                            // {area:exists}/{controller}/{action=Index}/{id?}

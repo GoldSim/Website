@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   build:
@@ -22,7 +21,7 @@ jobs:
       with:
         node-version: '26.x'
 
-    - run: npm install
+    - run: npm ci
 
     - run: npx gulp
 
@@ -46,6 +45,9 @@ jobs:
     needs: build
     runs-on: windows-latest
     environment: GoldSimWebTest
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: deploy-GoldSimWebTest
       cancel-in-progress: false
@@ -73,6 +75,9 @@ jobs:
     needs: deploy-test
     runs-on: windows-latest
     environment: GoldSimWeb
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: deploy-GoldSimWeb
       cancel-in-progress: false
