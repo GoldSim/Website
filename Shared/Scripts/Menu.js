@@ -32,8 +32,12 @@
      * Handle page-level navigation changes for small screens
      */
     $('#PageNavigationSmallScreen select').change(function() {
-      var $newUrl               = $(this).val();
-      window.location.href      = $newUrl;
+      var newUrl                = new URL($(this).val(), window.location.href);
+
+      // Only navigate to web addresses, never script URLs
+      if (newUrl.protocol === 'http:' || newUrl.protocol === 'https:') {
+        window.location.href    = newUrl.href;
+      }
     });
 
     /**

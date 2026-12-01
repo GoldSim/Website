@@ -100,7 +100,8 @@ namespace GoldSim.Web.Areas.Courses.Components {
           isCourseNowComplete.ToString(),
           new() {
             Path                = CurrentTopic.Parent.GetWebPath(),
-            Expires             = DateTime.Now.AddYears(20)
+            Expires             = DateTime.Now.AddYears(20),
+            Secure              = true
           }
         );
         navigationViewModel.TrackingEvents.Add(

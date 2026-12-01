@@ -86,7 +86,7 @@ namespace GoldSim.Web.Controllers {
       // Validate regular expression
       if (isRegularExpression && query is not null) {
         try {
-          _ = Regex.Match(String.Empty, query);
+          _ = Regex.Match(String.Empty, query, RegexOptions.None, _matchTimeout);
         }
         catch (ArgumentException) {
           errors.Add("The regular expression provided is not valid. Please check the syntax.");

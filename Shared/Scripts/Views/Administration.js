@@ -63,7 +63,12 @@
       * user is instead attempting to select a record via a checkbox. In that case, disable the link.
       */
     $('tr[data-href].record:not(td.js-no-click)').click(function() {
-      window.location = $(this).attr("data-href");
+      var targetUrl             = new URL($(this).attr("data-href"), window.location.href);
+
+      // Only navigate to web addresses, never script URLs
+      if (targetUrl.protocol === 'http:' || targetUrl.protocol === 'https:') {
+        window.location         = targetUrl.href;
+      }
     }).find(".js-no-click").click(function(e) {
       e.stopPropagation();
     });
