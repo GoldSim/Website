@@ -52,7 +52,7 @@
    * Determine and return the value for the requested querystring parameter
    */
   function getQuerystringValue(parameter) {
-    parameter = parameter.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+    parameter = parameter.replace(/[\[]/g, '\\[').replace(/[\]]/g, '\\]');
     var
       regex = new RegExp(`[\\?&]${parameter}=([^&#]*)`),
       results = regex.exec(location.search);
