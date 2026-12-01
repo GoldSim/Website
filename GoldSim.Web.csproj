@@ -50,8 +50,4 @@
     <WCFMetadata Include="Connected Services\" />
   </ItemGroup>
 
-  <Target Name="AfterBuild">
-    <TransformXml Source="Web.config" Transform="Web.$(Configuration).config" Destination="$(OutputPath)\$(AssemblyName).config" />
-  </Target>
-
 </Project>
