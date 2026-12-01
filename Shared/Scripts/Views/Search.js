@@ -207,7 +207,7 @@
    * Determine and return the value for the requested querystring parameter
    */
   Plugin.prototype.getQuerystringValue = function(parameter) {
-    var cleanParameter          = parameter.replace(/[\[]/g, '\\[').replace(/[\]]/g, '\\]');
+    var cleanParameter          = String(parameter).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     var regex                   = new RegExp(`[\\?&]${cleanParameter}=([^&#]*)`);
     var results                 = regex.exec(location.search);
     return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
