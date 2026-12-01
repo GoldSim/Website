@@ -42,6 +42,7 @@ jobs:
         path: ./publish
 
   deploy-test:
+    if: github.actor != 'dependabot[bot]'
     needs: build
     runs-on: windows-latest
     environment: GoldSimWebTest
