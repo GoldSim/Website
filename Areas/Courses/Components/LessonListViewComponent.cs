@@ -91,7 +91,8 @@ namespace GoldSim.Web.Areas.Courses.Components {
           "1",
           new() {
             Path                = CurrentTopic.Parent.GetWebPath(),
-            Expires             = DateTime.Now.AddYears(20)
+            Expires             = DateTime.Now.AddYears(20),
+            Secure              = true
           }
         );
       }
@@ -117,7 +118,8 @@ namespace GoldSim.Web.Areas.Courses.Components {
           isUnitNowComplete.ToString(),
           new() {
             Path                = CurrentTopic.Parent.Parent.GetWebPath(),
-            Expires             = DateTime.Now.AddYears(20)
+            Expires             = DateTime.Now.AddYears(20),
+            Secure              = true
           }
         );
         navigationViewModel.TrackingEvents.Add(
