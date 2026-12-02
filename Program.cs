@@ -99,7 +99,6 @@ var app = builder.Build();
 if (app.Environment.IsProduction()) {
   app.UseStatusCodePagesWithReExecute("/Error/{0}/");
   app.UseExceptionHandler("/Error/500/");
-  app.UseHttpsRedirection();
   app.UseHsts();
 }
 
