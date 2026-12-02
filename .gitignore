@@ -262,6 +262,9 @@ _Pvt_Extensions
 .idea/
 *.sln.iml
 
+# Visual Studio Code
+.vscode/
+
 # Compiled source
 *.com
 *.class
