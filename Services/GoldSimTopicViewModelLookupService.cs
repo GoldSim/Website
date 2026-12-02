@@ -3,7 +3,6 @@
 | Client        Goldsim
 | Project       Website
 \=============================================================================================================================*/
-using GoldSim.Web.Areas.Administration.Models.Invoices;
 using GoldSim.Web.Areas.Administration.Models.Licenses;
 using GoldSim.Web.Areas.Courses.Models;
 using GoldSim.Web.Areas.Forms.Models;
@@ -78,7 +77,6 @@ namespace GoldSim.Web.Services {
       /*------------------------------------------------------------------------------------------------------------------------
       | License administration
       \-----------------------------------------------------------------------------------------------------------------------*/
-      Add(typeof(InvoiceTopicViewModel));
       Add(typeof(LicenseAdministrationTopicViewModel));
       Add(typeof(LicenseRequestTopicViewModel));
 

@@ -208,11 +208,6 @@ namespace GoldSim.Web {
           new LicenseExportService()
         ),
 
-        nameof(InvoicesController) => new InvoicesController(
-          _topicRepository,
-          _topicMappingService
-        ),
-
         nameof(EditorController) => new EditorController(_topicRepository, _topicMappingService),
 
         nameof(TopicSearchController) => new TopicSearchController(_topicRepository),
