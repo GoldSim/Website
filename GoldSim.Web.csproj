@@ -23,7 +23,7 @@
 
     <!-- EPPlus 4.5.3.3 depends on System.Drawing.Common 4.7.0, which has a critical advisory (GHSA-rxg9-xrhp-64gj) fixed in
          4.7.2. EPPlus 5 and later require a commercial license, so the patched version of the dependency is pinned instead. -->
-    <PackageReference Include="System.Drawing.Common" Version="4.7.3" />
+    <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
 
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <PackageReference Include="Postmark" Version="5.4.1" />
