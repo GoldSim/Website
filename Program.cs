@@ -162,17 +162,6 @@ app.Use(async (context, next) => {
 \-----------------------------------------------------------------------------------------------------------------------------*/
 AppContext.SetSwitch("Microsoft.AspNetCore.Routing.UseCorrectCatchAllBehavior", true);
 
-app.MapAreaControllerRoute(
-  name                          : "Payments",
-  areaName                      : "Payments",
-  pattern                       : "Web/Purchase/PayInvoice/",
-  defaults                      : new {
-    controller                  = "Payments",
-    action                      = "Index",
-    path                        = "Web/Purchase/PayInvoice"
-  }
-);
-
 app.MapControllerRoute(
   name                          : "LegacyRedirect",
   pattern                       : "Page/{pageId}",

@@ -8,10 +8,9 @@ Built using:
 - [Microsoft ASP.NET Core 3.0](https://www.asp.net/core)
 
 ### Subsites
-- [Administration](Areas/Administration/): Administrative tools
+- [Administration](Areas/Administration/): Administrative tools, including the license request export
 - [Courses](Areas/Courses/): GoldSim online courses
 - [Forms](Areas/Forms/): Customer request forms
-- [Payments](Areas/Payments/): Credit card processing for invoices
 
 ### Components
 - [`CallsToActionViewComponent`](Components/CallsToActionViewComponent.cs)

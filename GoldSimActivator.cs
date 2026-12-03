@@ -14,12 +14,9 @@ using GoldSim.Web.Areas.Forms.Components;
 using GoldSim.Web.Areas.Forms.Controllers;
 using GoldSim.Web.Areas.Forms.HubSpot;
 using GoldSim.Web.Models.Components;
-using GoldSim.Web.Areas.Payments.Controllers;
-using GoldSim.Web.Areas.Payments.Services;
 using GoldSim.Web.Services;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
-using OnTopic.AspNetCore.Mvc;
 using OnTopic.AspNetCore.Mvc.Controllers;
 using OnTopic.Data.Caching;
 using OnTopic.Data.Sql;
@@ -173,17 +170,6 @@ namespace GoldSim.Web {
       var controllerType = context.ActionDescriptor.ControllerTypeInfo.AsType();
 
       /*------------------------------------------------------------------------------------------------------------------------
-      | Register
-      \-----------------------------------------------------------------------------------------------------------------------*/
-      // Force controller recognition for specific Content Types
-      if (controllerType == typeof(TopicController)) {
-        controllerType = _topicRepository.Load(context.RouteData)?.ContentType switch {
-          "Payments" => typeof(PaymentsController),
-          _ => controllerType
-        };
-      }
-
-      /*------------------------------------------------------------------------------------------------------------------------
       | Resolve
       \-----------------------------------------------------------------------------------------------------------------------*/
       return controllerType.Name switch {
@@ -206,14 +192,6 @@ namespace GoldSim.Web {
           _topicMappingService
         ),
 
-        nameof(PaymentsController) => new PaymentsController(
-            _topicRepository,
-            _topicMappingService,
-            new BraintreeConfiguration(_configuration),
-            _smtpService,
-            _requestValidator
-          ),
-
         nameof(FormsController) => new FormsController(
           _topicRepository,
           _topicMappingService,
@@ -228,11 +206,6 @@ namespace GoldSim.Web {
           _topicRepository,
           _topicMappingService,
           new LicenseExportService()
-        ),
-
-        nameof(InvoicesController) => new InvoicesController(
-          _topicRepository,
-          _topicMappingService
         ),
 
         nameof(EditorController) => new EditorController(_topicRepository, _topicMappingService),

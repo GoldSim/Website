@@ -3,11 +3,9 @@
 | Client        Goldsim
 | Project       Website
 \=============================================================================================================================*/
-using GoldSim.Web.Areas.Administration.Models.Invoices;
 using GoldSim.Web.Areas.Administration.Models.Licenses;
 using GoldSim.Web.Areas.Courses.Models;
 using GoldSim.Web.Areas.Forms.Models;
-using GoldSim.Web.Areas.Payments.Models;
 using GoldSim.Web.Models.Components;
 using GoldSim.Web.Models.ContentTypes;
 using GoldSim.Web.Models.ContentTypes.ContentItems;
@@ -48,7 +46,6 @@ namespace GoldSim.Web.Services {
       Add(typeof(GlossaryTopicViewModel));
       Add(typeof(HomeTopicViewModel));
       Add(typeof(ModulePageTopicViewModel));
-      Add(typeof(PaymentsTopicViewModel));
       Add(typeof(SearchTopicViewModel));
       Add(typeof(TechnicalPaperListTopicViewModel));
       Add(typeof(WhitePaperListTopicViewModel));
@@ -76,12 +73,10 @@ namespace GoldSim.Web.Services {
       Add(typeof(TrialFormTopicViewModel));
       Add(typeof(InstructorAcademicFormTopicViewModel));
       Add(typeof(StudentAcademicFormTopicViewModel));
-      Add(typeof(PaymentFormBindingModel));
 
       /*------------------------------------------------------------------------------------------------------------------------
       | License administration
       \-----------------------------------------------------------------------------------------------------------------------*/
-      Add(typeof(InvoiceTopicViewModel));
       Add(typeof(LicenseAdministrationTopicViewModel));
       Add(typeof(LicenseRequestTopicViewModel));
 
