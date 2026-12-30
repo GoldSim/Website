@@ -1,2 +1,3 @@
 User-agent: *
+Disallow: /*/Search/
 Sitemap: https://www.goldsim.com/Sitemap/
