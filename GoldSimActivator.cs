@@ -44,6 +44,7 @@ namespace GoldSim.Web {
     | PRIVATE VARIABLES
     \-------------------------------------------------------------------------------------------------------------------------*/
     private readonly            IConfiguration                  _configuration;
+    private readonly            ILoggerFactory                  _loggerFactory;
     private readonly            TopicMappingService             _topicMappingService;
     private readonly            CachedTopicRepository           _topicRepository;
     private readonly            PostmarkSmtpService             _smtpService;
@@ -70,18 +71,27 @@ namespace GoldSim.Web {
     ///   The constructor is responsible for establishing dependencies with the singleton lifestyle so that they are available
     ///   to all requests.
     /// </remarks>
-    internal GoldSimActivator(IConfiguration configuration, IWebHostEnvironment webHostEnvironment) {
+    /// <param name="configuration">The application configuration, including connection strings and API keys.</param>
+    /// <param name="webHostEnvironment">The hosting environment the application is running in.</param>
+    /// <param name="loggerFactory">The factory used to create loggers for services.</param>
+    internal GoldSimActivator(
+      IConfiguration configuration,
+      IWebHostEnvironment webHostEnvironment,
+      ILoggerFactory loggerFactory
+    ) {
 
       /*------------------------------------------------------------------------------------------------------------------------
       | Verify dependencies
       \-----------------------------------------------------------------------------------------------------------------------*/
       Contract.Requires(configuration, nameof(configuration));
       Contract.Requires(webHostEnvironment, nameof(webHostEnvironment));
+      Contract.Requires(loggerFactory, nameof(loggerFactory));
 
       /*------------------------------------------------------------------------------------------------------------------------
       | SAVE STANDARD DEPENDENCIES
       \-----------------------------------------------------------------------------------------------------------------------*/
           _configuration        = configuration;
+          _loggerFactory        = loggerFactory;
           _requestValidator     = new RecaptchaValidator(configuration.GetValue<string>("reCaptcha:Secret"));
       var connectionString      = configuration.GetConnectionString("OnTopic");
       var sqlTopicRepository    = new SqlTopicRepository(connectionString);
