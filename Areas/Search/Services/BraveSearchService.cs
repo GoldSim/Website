@@ -6,6 +6,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using System.Threading.RateLimiting;
 using GoldSim.Web.Areas.Search.Models;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.WebUtilities;
@@ -93,6 +94,29 @@ namespace GoldSim.Web.Areas.Search.Services {
       _hosts.Select(host => $"$boost,site={host}").Prepend("$discard")
     );
 
+    /// <summary>
+    ///   Limits the number of searches made across the application, so that the application alone can't exceed the free plan's
+    ///   monthly quota of 1,000 searches.
+    /// </summary>
+    /// <remarks>
+    ///   <para>
+    ///     In practice, we don't expect close to 1,000 legitimate searches per month. As such, this is intended to prevent
+    ///     abuse by runaway bot traffic.
+    ///   </para>
+    ///   <para>
+    ///     This is a backstop, not a precise quota. The window begins when the application starts, and is reset whenever the
+    ///     application restarts. It's static, so that it's shared across instances without making the service disposable.
+    ///   </para>
+    /// </remarks>
+    private static readonly     FixedWindowRateLimiter          _rateLimiter                    = new(
+      new() {
+        PermitLimit             = 32,
+        Window                  = TimeSpan.FromDays(1),
+        QueueLimit              = 0,
+        AutoReplenishment       = true
+      }
+    );
+
     /*==========================================================================================================================
     | PRIVATE VARIABLES
     \-------------------------------------------------------------------------------------------------------------------------*/
@@ -163,6 +187,13 @@ namespace GoldSim.Web.Areas.Search.Services {
       // Skip search if no API key is configured
       if (string.IsNullOrEmpty(_apiKey)) {
         LogMissingApiKey(_logger);
+        return CreateResults(SearchStatus.Unavailable, normalizedQuery, page);
+      }
+
+      // Skip search if the daily limit has been reached
+      using var lease           = _rateLimiter.AttemptAcquire();
+      if (!lease.IsAcquired) {
+        LogRateLimited(_logger);
         return CreateResults(SearchStatus.Unavailable, normalizedQuery, page);
       }
 
@@ -427,6 +458,9 @@ namespace GoldSim.Web.Areas.Search.Services {
     \-------------------------------------------------------------------------------------------------------------------------*/
     [LoggerMessage(Level = LogLevel.Warning, Message = "Brave search skipped, as no API key is configured.")]
     private static partial void LogMissingApiKey(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Brave search skipped, as the daily search limit was reached.")]
+    private static partial void LogRateLimited(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Brave search returned an unsuccessful status code of {StatusCode}.")]
     private static partial void LogUnsuccessfulResponse(ILogger logger, int statusCode);
