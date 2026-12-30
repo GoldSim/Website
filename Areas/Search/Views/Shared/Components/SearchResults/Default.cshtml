@@ -1,0 +1,61 @@
+﻿@model SearchTopicViewModel
+
+@{
+  var results                   = Model.Results;
+  var message                   = results.Status switch {
+    SearchStatus.EmptyQuery     => Model.EmptyQueryMessage,
+    SearchStatus.NoResults      => Model.NoResultsMessage,
+    SearchStatus.Unavailable    => Model.UnavailableMessage,
+    _                           => null
+  };
+}
+
+<!-- Form -->
+<form id="SearchResultSearchForm" action="@Model.WebPath">
+  <input type="search" id="SearchResultsSearchQuery" name="SearchText" value="@(results.AlteredQuery?? results.Query)" />
+</form>
+
+<div id="SearchResults">
+
+  <!-- Spelling correction -->
+  @if (Model.OriginalQueryUrl is not null && !String.IsNullOrEmpty(Model.CorrectedQueryLabel)) {
+    <p class="corrected-query">
+      @Model.CorrectedQueryLabel <strong>@results.AlteredQuery</strong>.
+      @if (!String.IsNullOrEmpty(Model.OriginalQueryLabel)) {
+        <text>@Model.OriginalQueryLabel <a href="@Model.OriginalQueryUrl.OriginalString">@results.Query</a></text>
+      }
+    </p>
+  }
+
+  <!-- Status message -->
+  @if (!String.IsNullOrEmpty(message)) {
+    <p>@message</p>
+  }
+
+  <!-- Results -->
+  @foreach (var result in results.Results) {
+    <div class="result">
+      <a href="@result.Url.AbsoluteUri" class="title">@result.Title</a><br />
+      <small>@result.DisplayAddress</small>
+      <p>@result.Excerpt</p>
+    </div>
+  }
+
+</div>
+
+<!-- Pagination -->
+@if (Model.PreviousPageUrl is not null || Model.NextPageUrl is not null) {
+  <nav>
+    @if (Model.PreviousPageUrl is not null) {
+      <a class="button primary large left" href="@Model.PreviousPageUrl.OriginalString">Previous</a>
+    }
+    @if (Model.NextPageUrl is not null) {
+      <a class="button primary large right" href="@Model.NextPageUrl.OriginalString">Next</a>
+    }
+  </nav>
+}
+
+<!--
+  Content Type: SearchTopicViewModel
+  View Location: ~/Areas/Search/Views/Shared/Components/SearchResults/Default.cshtml
+-->
