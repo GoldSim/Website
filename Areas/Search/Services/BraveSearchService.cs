@@ -22,7 +22,9 @@ namespace GoldSim.Web.Areas.Search.Services {
   /// <remarks>
   ///   <para>
   ///     Results are limited to GoldSim's sites, or to the pages under a search path on GoldSim's main site, using an inline
-  ///     Goggle.
+  ///     Goggle. Brave silently ignores Goggles on plans that don't support them, so results are also checked against the same
+  ///     scope. If most results are out of scope, the Goggle is assumed to have been ignored, and the search is reported as
+  ///     unavailable; otherwise, any stray results are dropped.
   ///   </para>
   ///   <para>
   ///     If an API key isn't configured, that's reported as unavailable, without attempting the call. Every other problem, such
@@ -172,7 +174,7 @@ namespace GoldSim.Web.Areas.Search.Services {
       try {
 
         // Construct request
-        var goggle              = searchPath is null? _siteGoggle : $"$discard\n{searchPath}$site={_primaryHost},boost";
+        var goggle              = searchPath is null? _siteGoggle : $"$discard\n|https://{_primaryHost}{searchPath}$boost";
         var requestUri          = QueryHelpers.AddQueryString(
           _requestUri,
           new Dictionary<string, string> {
@@ -208,7 +210,7 @@ namespace GoldSim.Web.Areas.Search.Services {
         using var stream        = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(true);
         using var document      = await JsonDocument.ParseAsync(stream, default, cancellationToken).ConfigureAwait(true);
 
-        return ReadResults(document.RootElement, normalizedQuery, page);
+        return ReadResults(document.RootElement, normalizedQuery, page, searchPath);
 
       }
 
@@ -240,8 +242,9 @@ namespace GoldSim.Web.Areas.Search.Services {
     /// <param name="root">The root JSON element of the response.</param>
     /// <param name="query">The normalized search text.</param>
     /// <param name="page">The page of results, starting at <c>1</c>.</param>
+    /// <param name="searchPath">The path that results are limited to, or <c>null</c> if they aren't limited by path.</param>
     /// <returns>A <see cref="SearchResults"/> with the results returned by Brave.</returns>
-    private static SearchResults ReadResults(JsonElement root, string query, int page) {
+    private SearchResults ReadResults(JsonElement root, string query, int page, string searchPath) {
 
       /*------------------------------------------------------------------------------------------------------------------------
       | PARSE RESULTS
@@ -285,13 +288,35 @@ namespace GoldSim.Web.Areas.Search.Services {
       | POPULATE RESULTS
       \-----------------------------------------------------------------------------------------------------------------------*/
 
-      // Map each result with a valid address
+      // Map each result with a valid address within the search's scope, skipping duplicates
       var matches               = new List<SearchResult>();
+      var urls                  = new HashSet<string>(StringComparer.Ordinal);
+      var total                 = 0;
+      var outOfScope            = 0;
       foreach (var result in webResults.EnumerateArray()) {
-        if (!TryGetUrl(result, out var url)) {
+        total++;
+        if (!TryGetUrl(result, out var url) || !IsInScope(url, searchPath)) {
+          outOfScope++;
+          continue;
+        }
+        if (!urls.Add(url.AbsoluteUri)) {
           continue;
         }
         matches.Add(CreateResult(result, url));
+      }
+
+      /*------------------------------------------------------------------------------------------------------------------------
+      | VALIDATE SCOPE
+      \-----------------------------------------------------------------------------------------------------------------------*/
+
+      // Report unavailable if most results are out of scope, as the Goggle was likely ignored; at least two must be out of
+      // scope, so that a search whose only result is a stray reports no results, not unavailable
+      if (outOfScope > 1 && outOfScope * 2 > total) {
+        LogGoggleIgnored(_logger, outOfScope, total, searchPath);
+        return results with {
+          Status                = SearchStatus.Unavailable,
+          HasMoreResults        = false
+        };
       }
 
       /*------------------------------------------------------------------------------------------------------------------------
@@ -356,6 +381,34 @@ namespace GoldSim.Web.Areas.Search.Services {
       (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp);
 
     /*==========================================================================================================================
+    | METHOD: IS IN SCOPE (PRIVATE)
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Determines whether the address of a search result is within the scope of the search.
+    /// </summary>
+    /// <remarks>
+    ///   A Goggle's <c>site</c> rule may also match subdomains of each host, so each host should be checked exactly to
+    ///   eliminate these occasional strays. The search path is anchored in the Goggle, but is also checked, so that an ignored
+    ///   Goggle is still detected when searching under a path.
+    /// </remarks>
+    /// <param name="url">The address of the search result.</param>
+    /// <param name="searchPath">The path that results are limited to, or <c>null</c> if they aren't limited by path.</param>
+    /// <returns><c>true</c> if the address is on one of GoldSim's sites, and under the search path, if any.</returns>
+    private static bool IsInScope(Uri url, string searchPath) {
+
+      // Check search path, which only applies to GoldSim's main site
+      if (searchPath is not null) {
+        return
+          url.Host.Equals(_primaryHost, StringComparison.OrdinalIgnoreCase) &&
+          url.AbsolutePath.StartsWith(searchPath, StringComparison.OrdinalIgnoreCase);
+      }
+
+      // Check site
+      return _hosts.Contains(url.Host, StringComparer.OrdinalIgnoreCase);
+
+    }
+
+    /*==========================================================================================================================
     | METHOD: GET STRING (PRIVATE)
     \-------------------------------------------------------------------------------------------------------------------------*/
     /// <summary>
@@ -380,6 +433,13 @@ namespace GoldSim.Web.Areas.Search.Services {
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Brave search failed.")]
     private static partial void LogRequestFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(
+      Level                     = LogLevel.Warning,
+      Message                   = "Brave search returned {OutOfScope} of {Total} results out of scope for {SearchPath}; the " +
+                                  "Goggle may have been ignored."
+    )]
+    private static partial void LogGoggleIgnored(ILogger logger, int outOfScope, int total, string searchPath);
 
   } // Class
 } // Namespace
