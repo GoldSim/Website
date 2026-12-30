@@ -13,6 +13,8 @@ using GoldSim.Web.Areas.Courses.Models;
 using GoldSim.Web.Areas.Forms.Components;
 using GoldSim.Web.Areas.Forms.Controllers;
 using GoldSim.Web.Areas.Forms.HubSpot;
+using GoldSim.Web.Areas.Search.Components;
+using GoldSim.Web.Areas.Search.Services;
 using GoldSim.Web.Models.Components;
 using GoldSim.Web.Services;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -52,6 +54,7 @@ namespace GoldSim.Web {
     private readonly            StandardEditorComposer          _standardEditorComposer;
     private readonly            IHubSpotMappingRegistry         _hubSpotMappingRegistry;
     private readonly            IHubSpotContactSyncService      _hubSpotContactSyncService;
+    private readonly            ISearchService                  _searchService;
 
     /*==========================================================================================================================
     | HIERARCHICAL TOPIC MAPPING SERVICE
@@ -133,6 +136,14 @@ namespace GoldSim.Web {
 
       _hubSpotMappingRegistry   = new HubSpotMappingRegistry(webHostEnvironment);
       _hubSpotContactSyncService = new HubSpotContactSyncService(hubSpotHttpClient, hubSpotPayloadBuilder, _configuration);
+
+      /*------------------------------------------------------------------------------------------------------------------------
+      | CONSTRUCT SEARCH SERVICE
+      \-----------------------------------------------------------------------------------------------------------------------*/
+      var searchHttpClient      = CreateHttpClient();
+      var searchLogger          = _loggerFactory.CreateLogger<BraveSearchService>();
+
+      _searchService            = new BraveSearchService(searchHttpClient, _configuration, searchLogger);
 
       /*------------------------------------------------------------------------------------------------------------------------
       | CONSTRUCT HIERARCHICAL TOPIC MAPPING SERVICES
@@ -293,6 +304,9 @@ namespace GoldSim.Web {
 
         nameof(RecaptchaViewComponent)
           => new RecaptchaViewComponent(_configuration.GetValue<string>("reCaptcha:SiteKey")),
+
+        nameof(SearchResultsViewComponent)
+          => new SearchResultsViewComponent(_searchService),
 
         _ => throw new InvalidOperationException($"Unknown view component {viewComponentType.Name}")
 
