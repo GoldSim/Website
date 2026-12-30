@@ -76,5 +76,45 @@ namespace GoldSim.Web.Areas.Search.Models {
     /// </summary>
     public string OriginalQueryLabel { get; init; }
 
+    /*==========================================================================================================================
+    | RESULTS
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides the outcome and results of the current search.
+    /// </summary>
+    /// <remarks>
+    ///   This is set by the search results view component for each request, and isn't mapped from the topic.
+    /// </remarks>
+    [DisableMapping]
+    public SearchResults Results { get; init; }
+
+    /*==========================================================================================================================
+    | PREVIOUS PAGE URL
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides a link to the previous page of results, or <c>null</c> if the current page is the first.
+    /// </summary>
+    [DisableMapping]
+    public Uri PreviousPageUrl { get; init; }
+
+    /*==========================================================================================================================
+    | NEXT PAGE URL
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides a link to the next page of results, or <c>null</c> if no more results are available.
+    /// </summary>
+    [DisableMapping]
+    public Uri NextPageUrl { get; init; }
+
+    /*==========================================================================================================================
+    | ORIGINAL QUERY URL
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides a link to search for the original query without spelling correction, or <c>null</c> if the query wasn't
+    ///   corrected.
+    /// </summary>
+    [DisableMapping]
+    public Uri OriginalQueryUrl { get; init; }
+
   } // Class
 } // Namespace
