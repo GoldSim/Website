@@ -13,6 +13,8 @@ using GoldSim.Web.Areas.Courses.Models;
 using GoldSim.Web.Areas.Forms.Components;
 using GoldSim.Web.Areas.Forms.Controllers;
 using GoldSim.Web.Areas.Forms.HubSpot;
+using GoldSim.Web.Areas.Search.Components;
+using GoldSim.Web.Areas.Search.Services;
 using GoldSim.Web.Models.Components;
 using GoldSim.Web.Services;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -44,6 +46,7 @@ namespace GoldSim.Web {
     | PRIVATE VARIABLES
     \-------------------------------------------------------------------------------------------------------------------------*/
     private readonly            IConfiguration                  _configuration;
+    private readonly            ILoggerFactory                  _loggerFactory;
     private readonly            TopicMappingService             _topicMappingService;
     private readonly            CachedTopicRepository           _topicRepository;
     private readonly            PostmarkSmtpService             _smtpService;
@@ -51,6 +54,7 @@ namespace GoldSim.Web {
     private readonly            StandardEditorComposer          _standardEditorComposer;
     private readonly            IHubSpotMappingRegistry         _hubSpotMappingRegistry;
     private readonly            IHubSpotContactSyncService      _hubSpotContactSyncService;
+    private readonly            ISearchService                  _searchService;
 
     /*==========================================================================================================================
     | HIERARCHICAL TOPIC MAPPING SERVICE
@@ -70,18 +74,27 @@ namespace GoldSim.Web {
     ///   The constructor is responsible for establishing dependencies with the singleton lifestyle so that they are available
     ///   to all requests.
     /// </remarks>
-    internal GoldSimActivator(IConfiguration configuration, IWebHostEnvironment webHostEnvironment) {
+    /// <param name="configuration">The application configuration, including connection strings and API keys.</param>
+    /// <param name="webHostEnvironment">The hosting environment the application is running in.</param>
+    /// <param name="loggerFactory">The factory used to create loggers for services.</param>
+    internal GoldSimActivator(
+      IConfiguration configuration,
+      IWebHostEnvironment webHostEnvironment,
+      ILoggerFactory loggerFactory
+    ) {
 
       /*------------------------------------------------------------------------------------------------------------------------
       | Verify dependencies
       \-----------------------------------------------------------------------------------------------------------------------*/
       Contract.Requires(configuration, nameof(configuration));
       Contract.Requires(webHostEnvironment, nameof(webHostEnvironment));
+      Contract.Requires(loggerFactory, nameof(loggerFactory));
 
       /*------------------------------------------------------------------------------------------------------------------------
       | SAVE STANDARD DEPENDENCIES
       \-----------------------------------------------------------------------------------------------------------------------*/
           _configuration        = configuration;
+          _loggerFactory        = loggerFactory;
           _requestValidator     = new RecaptchaValidator(configuration.GetValue<string>("reCaptcha:Secret"));
       var connectionString      = configuration.GetConnectionString("OnTopic");
       var sqlTopicRepository    = new SqlTopicRepository(connectionString);
@@ -116,13 +129,21 @@ namespace GoldSim.Web {
       /*------------------------------------------------------------------------------------------------------------------------
       | CONSTRUCT HUBSPOT SYNC SERVICE
       \-----------------------------------------------------------------------------------------------------------------------*/
-      var hubSpotHttpClient     = new HttpClient {
-        BaseAddress             = new("https://api.hubapi.com")
-      };
+      var hubSpotHttpClient     = CreateHttpClient();
+
+      hubSpotHttpClient.BaseAddress = new("https://api.hubapi.com");
       var hubSpotPayloadBuilder = new HubSpotPayloadBuilder();
 
       _hubSpotMappingRegistry   = new HubSpotMappingRegistry(webHostEnvironment);
       _hubSpotContactSyncService = new HubSpotContactSyncService(hubSpotHttpClient, hubSpotPayloadBuilder, _configuration);
+
+      /*------------------------------------------------------------------------------------------------------------------------
+      | CONSTRUCT SEARCH SERVICE
+      \-----------------------------------------------------------------------------------------------------------------------*/
+      var searchHttpClient      = CreateHttpClient();
+      var searchLogger          = _loggerFactory.CreateLogger<BraveSearchService>();
+
+      _searchService            = new BraveSearchService(searchHttpClient, _configuration, searchLogger);
 
       /*------------------------------------------------------------------------------------------------------------------------
       | CONSTRUCT HIERARCHICAL TOPIC MAPPING SERVICES
@@ -284,6 +305,9 @@ namespace GoldSim.Web {
         nameof(RecaptchaViewComponent)
           => new RecaptchaViewComponent(_configuration.GetValue<string>("reCaptcha:SiteKey")),
 
+        nameof(SearchResultsViewComponent)
+          => new SearchResultsViewComponent(_searchService),
+
         _ => throw new InvalidOperationException($"Unknown view component {viewComponentType.Name}")
 
       };
@@ -301,6 +325,30 @@ namespace GoldSim.Web {
     ///   Responds to a request to release resources associated with a particular view component.
     /// </summary>
     public void Release(ViewComponentContext context, object viewComponent) { }
+
+    /*==========================================================================================================================
+    | METHOD: CREATE HTTP CLIENT (PRIVATE)
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Creates an <see cref="HttpClient"/> for a service that keeps it for the life of the application.
+    /// </summary>
+    /// <remarks>
+    ///   Pooled connections are recycled periodically, so that DNS changes are picked up despite the client never being
+    ///   replaced. The timeout is also kept short, so that a slow response from an external service won't otherwise hold up a
+    ///   request.
+    /// </remarks>
+    /// <returns>A new <see cref="HttpClient"/>.</returns>
+    private static HttpClient CreateHttpClient() {
+      #pragma warning disable CA2000 // The handler is owned by the HttpClient, which is kept for the life of the application
+      return new(
+        new SocketsHttpHandler {
+          PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+        }
+      ) {
+        Timeout                 = TimeSpan.FromSeconds(5)
+      };
+      #pragma warning restore CA2000
+    }
 
   } //Class
 } //Namespace

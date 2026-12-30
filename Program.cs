@@ -77,11 +77,18 @@ SitemapController.SkippedContentTypes.Add("Unit");
 
 /*------------------------------------------------------------------------------------------------------------------------------
 | Enable: Dependency Injection via Composition Root
+>-------------------------------------------------------------------------------------------------------------------------------
+| The activator is registered through a factory so that it can receive the ILoggerFactory, and the same instance is used as
+| both the controller and view component activator.
 \-----------------------------------------------------------------------------------------------------------------------------*/
-var activator = new GoldSimActivator(builder.Configuration, builder.Environment);
+builder.Services.AddSingleton(services => new GoldSimActivator(
+  builder.Configuration,
+  builder.Environment,
+  services.GetRequiredService<ILoggerFactory>()
+));
 
-builder.Services.AddSingleton<IControllerActivator>(activator);
-builder.Services.AddSingleton<IViewComponentActivator>(activator);
+builder.Services.AddSingleton<IControllerActivator>(services => services.GetRequiredService<GoldSimActivator>());
+builder.Services.AddSingleton<IViewComponentActivator>(services => services.GetRequiredService<GoldSimActivator>());
 
 /*------------------------------------------------------------------------------------------------------------------------------
 | Enable: Application Insights
@@ -91,7 +98,14 @@ builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
 /*==============================================================================================================================
 | CONFIGURE: APPLICATION
 \-----------------------------------------------------------------------------------------------------------------------------*/
-var app = builder.Build();
+var app                         = builder.Build();
+
+/*------------------------------------------------------------------------------------------------------------------------------
+| Configure: Composition Root
+>-------------------------------------------------------------------------------------------------------------------------------
+| Resolve the activator immediately, so that the topic repository is loaded at startup instead of on the first request.
+\-----------------------------------------------------------------------------------------------------------------------------*/
+app.Services.GetRequiredService<GoldSimActivator>();
 
 /*------------------------------------------------------------------------------------------------------------------------------
 | Configure: Environment-specific features
@@ -108,7 +122,7 @@ if (app.Environment.IsProduction()) {
 var provider                    = new FileExtensionContentTypeProvider();
 const int duration              = 60*60*24*365*2;               // 63072000 seconds; i.e., two years
 
-provider.Mappings[".webmanifest"]                           = "application/manifest+json";
+provider.Mappings[".webmanifest"] = "application/manifest+json";
 
 var staticFileOptions           = new StaticFileOptions {
   ContentTypeProvider           = provider,

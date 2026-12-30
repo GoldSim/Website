@@ -6,6 +6,7 @@
 using GoldSim.Web.Areas.Administration.Models.Licenses;
 using GoldSim.Web.Areas.Courses.Models;
 using GoldSim.Web.Areas.Forms.Models;
+using GoldSim.Web.Areas.Search.Models;
 using GoldSim.Web.Models.Components;
 using GoldSim.Web.Models.ContentTypes;
 using GoldSim.Web.Models.ContentTypes.ContentItems;
