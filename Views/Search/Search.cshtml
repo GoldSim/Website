@@ -1,7 +1,5 @@
-﻿@using System.Text.Encodings.Web
-@using Microsoft.Extensions.Configuration
-@inject IConfiguration Configuration
-@model PageTopicViewModel
+﻿@using GoldSim.Web.Areas.Search.Models
+@model SearchTopicViewModel
 
 @{
   if (Model.Parent?.ContentType.Equals("Course")?? false) {
@@ -15,34 +13,7 @@
 
 <section class="panel">
 
-  <!-- Form -->
-  <form id="SearchResultSearchForm" action="/Web/Search/">
-    <input type="search" id="SearchResultsSearchQuery" name="SearchText" />
-  </form>
-
-  <!-- Form -->
-  <div id="SearchResults"></div>
-
-  <!-- Pagination -->
-  <nav>
-    <a class="button primary large left" id="PreviousPage" href="#">Previous</a>
-    <a class="button primary large right" id="NextPage" href="#">Next</a>
-  </nav>
+  <!-- Form and results -->
+  <vc:search-results topic="@Model" />
 
 </section>
-
-@section Scripts {
-  <script defer src="/Shared/Scripts/Views/Search.js" asp-append-version="true"></script>
-}
-
-@section InlineScript {
-
-  $("#SearchResults").googleSearch({
-    apiKey                      : '@Configuration["GoogleSearch:ApiKey"]',
-    customConfig                : '@Configuration["GoogleSearch:CustomConfig"]',
-    @if (Model.Parent?.ContentType.Equals("Course")?? false) {
-      @:scope                   : '@UrlEncoder.Default.Encode($"https://www.goldsim.com{Model.Parent.WebPath}")'
-    }
-  })
-
-}
