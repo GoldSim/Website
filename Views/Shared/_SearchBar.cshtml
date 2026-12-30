@@ -2,7 +2,7 @@
 @{
   var action                    = "/Web/Search/";
   if (Model.WebPath.StartsWith("/Courses/", StringComparison.OrdinalIgnoreCase) && !Model.WebPath.Equals("/Courses/", StringComparison.OrdinalIgnoreCase)) {
-    action                      = Model.WebPath[..Model.WebPath.IndexOf('/', "/Courses/".Length)] + "/Search";
+    action                      = Model.WebPath[..Model.WebPath.IndexOf('/', "/Courses/".Length)] + "/Search/";
   }
 }
 
