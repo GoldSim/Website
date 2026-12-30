@@ -21,12 +21,60 @@ namespace GoldSim.Web.Models.ContentTypes {
     ///   Initializes a new <see cref="SearchTopicViewModel"/> with an <paramref name="attributes"/> dictionary.
     /// </summary>
     /// <param name="attributes">An <see cref="AttributeDictionary"/> of attribute values.</param>
-    public SearchTopicViewModel(AttributeDictionary attributes) : base(attributes) { }
+    public SearchTopicViewModel(AttributeDictionary attributes) : base(attributes) {
+      Contract.Requires(attributes, nameof(attributes));
+      EmptyQueryMessage         = attributes.GetValue(nameof(EmptyQueryMessage));
+      NoResultsMessage          = attributes.GetValue(nameof(NoResultsMessage));
+      UnavailableMessage        = attributes.GetValue(nameof(UnavailableMessage));
+      CorrectedQueryLabel       = attributes.GetValue(nameof(CorrectedQueryLabel));
+      OriginalQueryLabel        = attributes.GetValue(nameof(OriginalQueryLabel));
+    }
 
     /// <summary>
     ///   Initializes a new <see cref="FaqTopicViewModel"/> with no parameters.
     /// </summary>
     public SearchTopicViewModel() { }
+
+    /*==========================================================================================================================
+    | EMPTY QUERY MESSAGE
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides the message displayed when a search is submitted without any search text.
+    /// </summary>
+    public string EmptyQueryMessage { get; init; }
+
+    /*==========================================================================================================================
+    | NO RESULTS MESSAGE
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides the message displayed when a search doesn't return any results.
+    /// </summary>
+    public string NoResultsMessage { get; init; }
+
+    /*==========================================================================================================================
+    | UNAVAILABLE MESSAGE
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides the message displayed when the search service can't be reached or doesn't return usable results.
+    /// </summary>
+    public string UnavailableMessage { get; init; }
+
+    /*==========================================================================================================================
+    | CORRECTED QUERY LABEL
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides the label displayed before a search query that was corrected for spelling, such as "Showing results for".
+    /// </summary>
+    public string CorrectedQueryLabel { get; init; }
+
+    /*==========================================================================================================================
+    | ORIGINAL QUERY LABEL
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Provides the label displayed before a link to search for the original query, without spelling correction, such as
+    ///   "Search instead for".
+    /// </summary>
+    public string OriginalQueryLabel { get; init; }
 
   } // Class
 } // Namespace
