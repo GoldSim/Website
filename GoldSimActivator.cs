@@ -126,9 +126,9 @@ namespace GoldSim.Web {
       /*------------------------------------------------------------------------------------------------------------------------
       | CONSTRUCT HUBSPOT SYNC SERVICE
       \-----------------------------------------------------------------------------------------------------------------------*/
-      var hubSpotHttpClient     = new HttpClient {
-        BaseAddress             = new("https://api.hubapi.com")
-      };
+      var hubSpotHttpClient     = CreateHttpClient();
+
+      hubSpotHttpClient.BaseAddress = new("https://api.hubapi.com");
       var hubSpotPayloadBuilder = new HubSpotPayloadBuilder();
 
       _hubSpotMappingRegistry   = new HubSpotMappingRegistry(webHostEnvironment);
@@ -311,6 +311,30 @@ namespace GoldSim.Web {
     ///   Responds to a request to release resources associated with a particular view component.
     /// </summary>
     public void Release(ViewComponentContext context, object viewComponent) { }
+
+    /*==========================================================================================================================
+    | METHOD: CREATE HTTP CLIENT (PRIVATE)
+    \-------------------------------------------------------------------------------------------------------------------------*/
+    /// <summary>
+    ///   Creates an <see cref="HttpClient"/> for a service that keeps it for the life of the application.
+    /// </summary>
+    /// <remarks>
+    ///   Pooled connections are recycled periodically, so that DNS changes are picked up despite the client never being
+    ///   replaced. The timeout is also kept short, so that a slow response from an external service won't otherwise hold up a
+    ///   request.
+    /// </remarks>
+    /// <returns>A new <see cref="HttpClient"/>.</returns>
+    private static HttpClient CreateHttpClient() {
+      #pragma warning disable CA2000 // The handler is owned by the HttpClient, which is kept for the life of the application
+      return new(
+        new SocketsHttpHandler {
+          PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+        }
+      ) {
+        Timeout                 = TimeSpan.FromSeconds(5)
+      };
+      #pragma warning restore CA2000
+    }
 
   } //Class
 } //Namespace
