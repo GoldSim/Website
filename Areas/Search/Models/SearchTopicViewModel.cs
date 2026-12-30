@@ -4,7 +4,7 @@
 | Project       Website
 \=============================================================================================================================*/
 
-namespace GoldSim.Web.Models.ContentTypes {
+namespace GoldSim.Web.Areas.Search.Models {
 
   /*============================================================================================================================
   | VIEW MODEL: SEARCH TOPIC
@@ -31,7 +31,7 @@ namespace GoldSim.Web.Models.ContentTypes {
     }
 
     /// <summary>
-    ///   Initializes a new <see cref="FaqTopicViewModel"/> with no parameters.
+    ///   Initializes a new <see cref="SearchTopicViewModel"/> with no parameters.
     /// </summary>
     public SearchTopicViewModel() { }
 
