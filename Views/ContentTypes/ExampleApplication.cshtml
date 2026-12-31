@@ -9,7 +9,7 @@
         "@@type": "WebPage",
         "@@id": "https://www.goldsim.com@(Model.WebPath)"
       },
-      "headline": "@Model.Title",
+      "headline": @Json.Serialize(Model.Title),
       @if (!String.IsNullOrEmpty(Model.ThumbnailImage)) {
         <text>"image": [ "@Model.ThumbnailImage" ],</text>
       }
@@ -29,7 +29,7 @@
           "url": "https://www.goldsim.com/Images/Logo.png"
         }
       },
-      "description": "@(Model.MetaDescription)"
+      "description": @Json.Serialize(Model.MetaDescription)
     }
   </script>
 }
