@@ -28,7 +28,7 @@
 // LAYOUT
 //----------------------------------------------------------------------------------------------
 main {
-  > article[itemprop="mainContentOfPage"] {
+  > article[property="mainContentOfPage"] {
     padding                     : rem-calc(0 0 32);
     @include breakpoint(large) {
       padding                   : rem-calc(80 0 32);

@@ -135,7 +135,7 @@
 
         }
 
-        <article itemscope itemtype="http://schema.org/WebPageElement" itemprop="mainContentOfPage" class="grid-container">
+        <article property="mainContentOfPage" typeof="WebPageElement" class="grid-container">
 
           @if (IsSectionDefined("LongTitleSection")) {
             @await RenderSectionAsync("LongTitleSection")
