@@ -4,6 +4,35 @@
   ViewBag.Title = Model.Title;
 }
 
+@section Head {
+  <script type="application/ld+json">
+    {
+      "@@context": "http://schema.org",
+      "@@type": "Course",
+      "name": @Json.Serialize(Model.Title),
+      "description": @Json.Serialize(Model.MetaDescription?? Model.Subtitle),
+      "url": "https://www.goldsim.com@(Model.WebPath)",
+      "inLanguage": "en",
+      "provider": {
+        "@@type": "Organization",
+        "name": "GoldSim Technology Group",
+        "url": "https://www.goldsim.com/"
+      },
+      "offers": {
+        "@@type": "Offer",
+        "category": "Free"
+      },
+      "hasCourseInstance": {
+        "@@type": "CourseInstance",
+        @if (Model.EstimatedHours > 0) {
+          <text>"courseWorkload": "PT@(Model.EstimatedHours)H",</text>
+        }
+        "courseMode": "Online"
+      }
+    }
+  </script>
+}
+
 <div>
 
   <section class="panel">
