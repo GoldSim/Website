@@ -42,7 +42,7 @@ jobs:
         path: ./publish
 
   deploy-test:
-    if: github.actor != 'dependabot[bot]'
+    if: github.actor != 'dependabot[bot]' && (github.ref != 'refs/heads/master' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: windows-latest
     environment: GoldSimWebTest
@@ -73,7 +73,7 @@ jobs:
 
   deploy-production:
     if: github.ref == 'refs/heads/master'
-    needs: deploy-test
+    needs: build
     runs-on: windows-latest
     environment: GoldSimWeb
     permissions:
