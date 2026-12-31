@@ -3,8 +3,8 @@
 <script>
   @foreach (var trackingEvent in Model) {
     <text>
-      gtag('event', '@trackingEvent.EventName', {
-        'course_name': '@trackingEvent.CourseName'
+      gtag('event', @Json.Serialize(trackingEvent.EventName), {
+        'course_name': @Json.Serialize(trackingEvent.CourseName)
         @if(trackingEvent is UnitTrackingEventViewModel model) {
           <text>
             ,'unit_number': '@(model.UnitNumber)'
