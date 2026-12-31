@@ -18,8 +18,8 @@
       *@
       "dateModified": "@Model.LastModified.ToString("s")Z",
       "author": {
-        "@@type": "Person",
-        "name": "Rick Kossik"
+        "@@type": "@(Model.LastModifiedBy is null or "" or "GoldSim"? "Organization" : "Person")",
+        "name": @Json.Serialize(Model.LastModifiedBy is null or "" or "GoldSim"? "GoldSim" : Model.LastModifiedBy)
       },
       "publisher": {
         "@@type": "Organization",
