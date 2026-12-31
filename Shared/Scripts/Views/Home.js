@@ -43,7 +43,7 @@
     \-------------------------------------------------------------------------------------------------------------------------*/
     var
       manifestUrl               = 'https://media.GoldSim.com/Videos/Home/1.2/GoldSim_Overview_dash.mpd',
-      fallbackUrl               = 'https://31cac97e830ee523d21d-3991774b1862aed7fa3658c502b53d27.ssl.cf1.rackcdn.com/GoldSimm_Overview_082718.mp4',
+      fallbackUrl               = 'https://media.GoldSim.com/Videos/Home/1.2/GoldSim_Overview.mp4',
       dashPlayer                = dashjs.MediaPlayer().create(),
       isSafari                  = !!navigator.userAgent.match(/Version\/[\d\.]+.*Safari/),
       isIos                     = /iPhone|iPod/.test(navigator.userAgent) && !window.MSStream,
