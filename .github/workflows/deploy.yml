@@ -42,7 +42,7 @@ jobs:
         path: ./publish
 
   deploy-test:
-    if: github.actor != 'dependabot[bot]'
+    if: github.actor != 'dependabot[bot]' && (github.ref != 'refs/heads/master' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: windows-latest
     environment: GoldSimWebTest
@@ -73,7 +73,7 @@ jobs:
 
   deploy-production:
     if: github.ref == 'refs/heads/master'
-    needs: deploy-test
+    needs: build
     runs-on: windows-latest
     environment: GoldSimWeb
     permissions:
@@ -85,6 +85,11 @@ jobs:
 
     steps:
 
+    # Check out the scripts first, since checking out cleans the workspace
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: .github/scripts
+
     - uses: actions/download-artifact@v8
       with:
         name: publish
@@ -95,6 +100,13 @@ jobs:
         client-id: ${{ secrets.AZURE_CLIENT_ID }}
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    # Differing slot-specific settings force the previous production instance to restart at the end of the auto-swap, while
+    # Azure is still routing some requests to it, which returns 503s until the OnTopic repository reloads. This verifies the
+    # settings match and, if they don't, fails the job to warn about the consequences.
+    - name: Verify slot-specific settings match
+      shell: pwsh
+      run: ./.github/scripts/Compare-SlotSettings.ps1 -Site GoldSimWeb -ResourceGroup Production -Slot staging
 
     - uses: azure/webapps-deploy@v3
       with:
