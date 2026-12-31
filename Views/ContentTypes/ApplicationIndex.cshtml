@@ -6,17 +6,11 @@
     {
       "@@context":"http://schema.org",
       "@@type":"ItemList",
-      "itemListElement":[
-        @for (var i = 0; i < Model.GetAllApplications().Count; i++) {
-          <text>
-            {
-              "@@type": "ListItem",
-              "position": @(i + 1),
-              "url": "https://www.goldsim.com@(Model.GetAllApplications()[i].WebPath)"
-            } @(Model.GetAllApplications().Count.Equals(i+1)? "" : ",")
-          </text>
-        }
-      ]
+      "itemListElement": @Json.Serialize(Model.GetAllApplications().Select((application, index) => new Dictionary<string, object> {
+        ["@type"]               = "ListItem",
+        ["position"]            = index + 1,
+        ["url"]                 = $"https://www.goldsim.com{application.WebPath}"
+      }))
     }
   </script>
 }

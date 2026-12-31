@@ -12,19 +12,19 @@
       "@@type": "Article",
       "mainEntityOfPage": {
         "@@type": "WebPage",
-        "@@id": "https://google.com/article"
+        "@@id": "https://www.goldsim.com@(Model.WebPath)"
       },
-      "headline": "@Model.Title",
-      "image": [
-        "https://www.GoldSim.com@(Model.ThumbnailImage)"
-      ],
+      "headline": @Json.Serialize(Model.Title),
+      @if (!String.IsNullOrEmpty(Model.ThumbnailImage)) {
+        <text>"image": [ "@Model.ThumbnailImage" ],</text>
+      }
       @*
       "datePublished": "@Model.VersionHistory.First().ToString("s")",
       *@
-      "dateModified": "@Model.LastModified.ToString("s")",
+      "dateModified": "@Model.LastModified.ToString("s")Z",
       "author": {
-        "@@type": "Person",
-        "name": "Rick Kossik"
+        "@@type": "@(Model.LastModifiedBy is null or "" or "GoldSim"? "Organization" : "Person")",
+        "name": @Json.Serialize(Model.LastModifiedBy is null or "" or "GoldSim"? "GoldSim" : Model.LastModifiedBy)
       },
       "publisher": {
         "@@type": "Organization",
@@ -34,7 +34,7 @@
           "url": "https://www.goldsim.com/Images/Logo.png"
         }
       },
-      "description": "@(Model.MetaDescription?? Model.Abstract)"
+      "description": @Json.Serialize(Model.MetaDescription?? Model.Abstract)
     }
   </script>
 }
@@ -110,7 +110,7 @@
       <h1 id="WhitePapers">White Papers</h1>
       <ul>
         @foreach (var paper in Model.WhitePapers) {
-          <li><a href="@paper.LearnMoreUrl" onclick="trackEvent(this, 'White Paper', 'Download', '@paper.Key'); return false;" rel="noopener" target="_blank">@paper.Title</a></li>
+          <li><a href="@paper.LearnMoreUrl" onclick="trackEvent(this, 'White Paper', 'Download', '@paper.Key'); return false;" target="_blank">@paper.Title</a></li>
         }
       </ul>
       <!-- /Related White Papers -->

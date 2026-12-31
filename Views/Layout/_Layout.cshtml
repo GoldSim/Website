@@ -71,7 +71,7 @@
       @await RenderSectionAsync("HeaderSection")
     }
     else {
-      <header id="SiteHeader" class="site header title-bar" role="banner" vocab="http://schema.org" typeof="WPHeader">
+      <header id="SiteHeader" class="site header title-bar" role="banner" vocab="http://schema.org/" typeof="WPHeader">
 
         @if (IsSectionDefined("TitleBarSection")) {
           @await RenderSectionAsync("TitleBarSection")
@@ -135,7 +135,7 @@
 
         }
 
-        <article itemscope itemtype="http://schema.org/WebPageElement" itemprop="mainContentOfPage" class="grid-container">
+        <article property="mainContentOfPage" typeof="WebPageElement" class="grid-container">
 
           @if (IsSectionDefined("LongTitleSection")) {
             @await RenderSectionAsync("LongTitleSection")

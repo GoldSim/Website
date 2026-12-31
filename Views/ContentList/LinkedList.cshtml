@@ -48,9 +48,9 @@
 
   void writeContentItem(ContentItemTopicViewModel contentItem, string element = "h1") {
     <article>
-      <@element id="@contentItem.Key" class="link"><a href="@contentItem.LearnMoreUrl" rel="noopener" target="_blank">@contentItem.Title</a><@("/" + element)>
+      <@element id="@contentItem.Key" class="link"><a href="@contentItem.LearnMoreUrl" target="_blank">@contentItem.Title</a><@("/" + element)>
       @if (!String.IsNullOrWhiteSpace(contentItem.ThumbnailImage?.ToString())) {
-        <a href="@contentItem.LearnMoreUrl" rel="noopener" target="_blank">
+        <a href="@contentItem.LearnMoreUrl" target="_blank">
           <!-- Thumbnail Image -->
           <picture class="callout picture thumbnail small">
             <source srcset="@contentItem.ThumbnailImage" />

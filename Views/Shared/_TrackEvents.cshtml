@@ -5,9 +5,9 @@
     <text>
       ga('send', {
         hitType                 : 'event',
-        eventCategory           : '@trackingEvent.Category',
-        eventAction             : '@trackingEvent.Action',
-        eventLabel              : '@trackingEvent.Label'
+        eventCategory           : @Json.Serialize(trackingEvent.Category),
+        eventAction             : @Json.Serialize(trackingEvent.Action),
+        eventLabel              : @Json.Serialize(trackingEvent.Label)
       });
     </text>
   }

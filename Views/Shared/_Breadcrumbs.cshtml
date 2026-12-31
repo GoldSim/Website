@@ -1,12 +1,11 @@
 ﻿@model TopicViewModel
+@using System.Text.Json
 
 <script type="application/ld+json">
   {
     "@@context": "http://schema.org",
     "@@type": "BreadcrumbList",
-    "itemListElement": [
-      @Html.Raw(GetBreadcrumbsItems())
-    ]
+    "itemListElement": @Html.Raw(GetBreadcrumbsItems())
   }
 </script>
 
@@ -15,29 +14,33 @@
   /*============================================================================================================================
   | GET BREADCRUMBS ITEMS
   >-----------------------------------------------------------------------------------------------------------------------------
-  | Given the current Topic's WebPath, builds a set of JSON-LD BreadcrumbList ListItem strings, representing each of the
-  | WebPath's parts (excluding "Web"), up to the current Topic.
+  | Given the current Topic's WebPath, builds a JSON array of JSON-LD BreadcrumbList ListItem objects, representing each of the
+  | WebPath's parts (excluding containers, such as "Web", and the root), up to the current Topic.
   \---------------------------------------------------------------------------------------------------------------------------*/
   private string GetBreadcrumbsItems() {
-    var breadcrumbsString       = "";
-    var position                = Model.UniqueKey.Split(':').Length;
+    var topics                  = new List<TopicViewModel>();
     var topic                   = Model;
 
-    while (topic is not null) {
-      var breadcrumbItem = "{ "
-        + "  \"@type\": \"ListItem\", "
-        + "  \"position\": " + position-- + ", "
-        + "  \"item\": { "
-        + "    \"@id\": \"https://www.GoldSim.com" + topic.WebPath + "\", "
-        + "    \"name\": \"" + topic.Title + "\" "
-        + "  } "
-        + "},";
-      breadcrumbsString = breadcrumbItem + breadcrumbsString;
-      topic = topic.Parent;
+    // Collect the pages in the parent chain, skipping containers, since their URLs only redirect
+    while (topic?.Parent is not null) {
+      if (topic.ContentType is not "Container") {
+        topics.Insert(0, topic);
+      }
+      topic                     = topic.Parent;
     }
 
-    // Return the completed set of BreadcrumbList ListItem strings
-    return breadcrumbsString.TrimEnd(',');
+    // Establish BreadcrumbList ListItem objects, with positions starting at 1
+    var breadcrumbItems         = topics.Select((page, index) => new Dictionary<string, object> {
+      ["@type"]                 = "ListItem",
+      ["position"]              = index + 1,
+      ["item"]                  = new Dictionary<string, object> {
+        ["@id"]                 = $"https://www.GoldSim.com{page.WebPath}",
+        ["name"]                = page.Title
+      }
+    });
+
+    // Return the serialized set of BreadcrumbList ListItem objects
+    return JsonSerializer.Serialize(breadcrumbItems);
 
   }
 

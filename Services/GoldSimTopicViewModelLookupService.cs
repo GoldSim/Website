@@ -39,6 +39,7 @@ namespace GoldSim.Web.Services {
       Add(typeof(ApplicationContainerTopicViewModel));
       Add(typeof(ApplicationIndexTopicViewModel));
       Add(typeof(ApplicationPageTopicViewModel));
+      Add(typeof(ContainerTopicViewModel));
       Add(typeof(EmailTopicViewModel));
       Add(typeof(ExampleApplicationTopicViewModel));
       Add(typeof(ExampleIndexTopicViewModel));
