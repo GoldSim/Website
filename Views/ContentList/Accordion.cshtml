@@ -71,10 +71,12 @@
         @if (viewType is "faq") {
           <span class="marker">A:</span>
         }
-        @Html.Raw(contentItem.Description)
-        @if (!String.IsNullOrEmpty(contentItem.LearnMoreUrl?.ToString())) {
-          <p><strong><a href="@contentItem.LearnMoreUrl">Learn more</a></strong></p>
-        }
+        <div @(viewType is "faq" ? "itemprop=text" : "")>
+          @Html.Raw(contentItem.Description)
+          @if (!String.IsNullOrEmpty(contentItem.LearnMoreUrl?.ToString())) {
+            <p><strong><a href="@contentItem.LearnMoreUrl">Learn more</a></strong></p>
+          }
+        </div>
       </div>
     </li>
   }
