@@ -10,9 +10,9 @@
         "@@id": "https://google.com/article"
       },
       "headline": "@Model.Title",
-      "image": [
-        "https://www.GoldSim.com@(Model.ThumbnailImage)"
-      ],
+      @if (!String.IsNullOrEmpty(Model.ThumbnailImage)) {
+        <text>"image": [ "@Model.ThumbnailImage" ],</text>
+      }
       @*
       "datePublished": "@Model.Topic.VersionHistory.First().ToString("s")",
       *@
