@@ -71,7 +71,7 @@
       @await RenderSectionAsync("HeaderSection")
     }
     else {
-      <header id="SiteHeader" class="site header title-bar" role="banner" vocab="http://schema.org" typeof="WPHeader">
+      <header id="SiteHeader" class="site header title-bar" role="banner" vocab="http://schema.org/" typeof="WPHeader">
 
         @if (IsSectionDefined("TitleBarSection")) {
           @await RenderSectionAsync("TitleBarSection")
