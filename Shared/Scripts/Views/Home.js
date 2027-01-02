@@ -174,7 +174,9 @@
       isVideoLoaded = true;
 
       // Track video play event
-      ga('send', 'event', 'Video', 'Play', 'Hompage Splash Video');
+      gtag('event', 'video_start', {
+        video_title             : 'Homepage Splash Video'
+      });
 
     });
 
