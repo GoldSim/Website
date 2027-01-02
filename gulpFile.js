@@ -54,6 +54,12 @@ const dependencies = {
     'jQuery'                    : 'node_modules/jquery/dist/*.*',
     'jQueryValidation'          : 'node_modules/jquery-validation/dist/jquery.validate.min.js',
     'jQueryValidationUnobtrusive': 'node_modules/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js',
+    'MathJax'                   : [
+                                    'node_modules/mathjax/es5/**',
+                                    '!node_modules/mathjax/es5/{core,latest,loader,node-main,startup}.js',
+                                    '!node_modules/mathjax/es5/{mml-chtml,mml-svg,tex-mml-chtml,tex-mml-svg}.js',
+                                    '!node_modules/mathjax/es5/{tex-chtml-full,tex-chtml-full-speech,tex-svg,tex-svg-full}.js'
+                                  ],
     'OwlCarousel'               : 'node_modules/owl.carousel/dist/*.js',
     'ZURB'                      : 'node_modules/foundation-sites/dist/js/**/*.min.*',
   },
