@@ -17,8 +17,8 @@ import globals from 'globals';
 | and depend on third-party libraries, such as jQuery and Foundation, as globals. Run via `npm run lint`.
 >-------------------------------------------------------------------------------------------------------------------------------
 | ### NOTE: The scripts wrap their code in closures that accept an `undefined` parameter, guaranteeing its value, and define
-| top-level functions that are intentionally shared as globals, such as `trackEvent()` and `confirmDelete()`. Neither is
-| reported. Unused arguments, such as `event`, are also permitted, since they document callback signatures.
+| top-level functions that are intentionally shared as globals, such as `confirmDelete()`. Neither is reported. Unused
+| arguments, such as `event`, are also permitted, since they document callback signatures.
 \-----------------------------------------------------------------------------------------------------------------------------*/
 export default [
   {
@@ -40,14 +40,6 @@ export default [
       ...js.configs.recommended.rules,
       'no-shadow-restricted-names': 'off',
       'no-unused-vars'          : ['error', { vars: 'local', args: 'none' }]
-    }
-  },
-  {
-    files                       : ['Shared/Scripts/Menu.js'],
-    languageOptions             : {
-      globals                   : {
-        trackEvent              : 'readonly'
-      }
     }
   }
 ];
