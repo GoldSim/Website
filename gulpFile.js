@@ -15,7 +15,6 @@ const   sass                    = require('gulp-sass')(require('sass')),
         postCss                 = require("gulp-postcss"),
         autoPrefixer            = require("autoprefixer"),
         cssNano                 = require("cssnano"),
-        jshint                  = require('gulp-jshint'),
         terser                  = require('gulp-terser');
 
 /*==============================================================================================================================
@@ -114,9 +113,6 @@ function scssTask() {
 \-----------------------------------------------------------------------------------------------------------------------------*/
 function jsTask() {
   return src(files.js, { base: 'Shared/Scripts', sourcemaps: true })
-    //.pipe(jshint('.jshintrc'))
-    .pipe(jshint())
-    .pipe(jshint.reporter('default'))
     .pipe(concat('Scripts.js'))
     .pipe(terser())
     .pipe(dest(`${outputDir}/Shared/Scripts/`, { sourcemaps: '.' }));
@@ -129,8 +125,6 @@ function jsTask() {
 \-----------------------------------------------------------------------------------------------------------------------------*/
 function jsViewsTask() {
   return src(files.jsViews, { sourcemaps: true })
-    .pipe(jshint())
-    .pipe(jshint.reporter('default'))
     .pipe(terser())
     .pipe(dest(`${outputDir}/Shared/Scripts/Views/`, { sourcemaps: '.' }));
 }
