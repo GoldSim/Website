@@ -122,13 +122,6 @@ namespace GoldSim.Web.Areas.Courses.Components {
             Secure              = true
           }
         );
-        navigationViewModel.TrackingEvents.Add(
-          new(
-            "Courses",
-            isUnitNowComplete? "EndUnit" : "StartUnit",
-            $"{CurrentTopic.Parent.Parent.Key}:{CurrentTopic.Parent.Key}"
-          )
-        );
         navigationViewModel.CourseTrackingEvents.Add(
           new UnitTrackingEventViewModel(
             isUnitNowComplete? "unit_end" : "unit_start",
