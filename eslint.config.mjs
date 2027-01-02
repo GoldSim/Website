@@ -32,7 +32,6 @@ export default [
         CKEDITOR                : 'readonly',
         dashjs                  : 'readonly',
         Foundation              : 'readonly',
-        ga                      : 'readonly',
         gtag                    : 'readonly'
       }
     },
