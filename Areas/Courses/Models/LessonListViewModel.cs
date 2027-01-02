@@ -4,7 +4,6 @@
 | Project       Website
 \=============================================================================================================================*/
 using System.Collections.ObjectModel;
-using GoldSim.Web.Models;
 using OnTopic.AspNetCore.Mvc.Models;
 
 namespace GoldSim.Web.Areas.Courses.Models {
@@ -17,14 +16,6 @@ namespace GoldSim.Web.Areas.Courses.Models {
   ///   topics.
   /// </summary>
   public sealed class LessonListViewModel: NavigationViewModel<TrackedNavigationTopicViewModel> {
-
-    /*==========================================================================================================================
-    | TRACKING EVENTS
-    \-------------------------------------------------------------------------------------------------------------------------*/
-    /// <summary>
-    ///   Provides a list of events that should be tracked by Google Universal Analytics.
-    /// </summary>
-    public Collection<TrackingEventViewModel> TrackingEvents { get; } = [];
 
     /*==========================================================================================================================
     | COURSE TRACKING EVENTS

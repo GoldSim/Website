@@ -45,7 +45,7 @@
       manifestUrl               = 'https://media.GoldSim.com/Videos/Home/1.2/GoldSim_Overview_dash.mpd',
       fallbackUrl               = 'https://media.GoldSim.com/Videos/Home/1.2/GoldSim_Overview.mp4',
       dashPlayer                = dashjs.MediaPlayer().create(),
-      isSafari                  = !!navigator.userAgent.match(/Version\/[\d\.]+.*Safari/),
+      isSafari                  = !!navigator.userAgent.match(/Version\/[\d.]+.*Safari/),
       isIos                     = /iPhone|iPod/.test(navigator.userAgent) && !window.MSStream,
       isIe11                    = !!navigator.userAgent.match(/Trident\/7\./);
 
@@ -174,7 +174,9 @@
       isVideoLoaded = true;
 
       // Track video play event
-      ga('send', 'event', 'Video', 'Play', 'Hompage Splash Video');
+      gtag('event', 'video_start', {
+        video_title             : 'Homepage Splash Video'
+      });
 
     });
 

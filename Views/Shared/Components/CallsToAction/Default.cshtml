@@ -41,15 +41,15 @@
       <div class="stacked-for-small button-group">
         @switch (callToActionType) {
           case "customers":
-            <a href="https://support.goldsim.com/hc/en-us/requests/new" class="button large call-to-action support" onclick="trackEvent(this, 'CTA', 'Click', 'Support Request'); return false;">Submit a Request &raquo;</a>
-            <a href="https://support.goldsim.com/hc/en-us/community/topics" class="button large call-to-action forums" onclick="trackEvent(this, 'CTA', 'Click', 'Forums'); return false;">Visit Forums &raquo;</a>
+            <a href="https://support.goldsim.com/hc/en-us/requests/new" class="button large call-to-action support">Submit a Request &raquo;</a>
+            <a href="https://support.goldsim.com/hc/en-us/community/topics" class="button large call-to-action forums">Visit Forums &raquo;</a>
             break;
           case "purchase":
-            <a href="/Forms/Quote/" class="button large call-to-action quote" onclick="trackEvent(this, 'CTA', 'Click', 'Quote Request'); return false;">Request a Quote &raquo;</a>
+            <a href="/Forms/Quote/" class="button large call-to-action quote">Request a Quote &raquo;</a>
             break;
           default:
-            <a href="/Forms/Demo/" class="button large call-to-action demo" onclick="trackEvent(this, 'CTA', 'Click', 'Demo Request'); return false;">Request a Web Demo &raquo;</a>
-            <a href="/Forms/Trial/" class="button large call-to-action eval" onclick="trackEvent(this, 'CTA', 'Click', 'Trial Request'); return false;">Request a Trial Version &raquo;</a>
+            <a href="/Forms/Demo/" class="button large call-to-action demo">Request a Web Demo &raquo;</a>
+            <a href="/Forms/Trial/" class="button large call-to-action eval">Request a Trial Version &raquo;</a>
             break;
           }
       </div>

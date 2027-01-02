@@ -40,22 +40,6 @@
       }
     });
 
-    /**
-     * Add custom click tracking events
-     */
-    $('nav.primary a').on('click', function (e) {
-      var indentLevel = $(this).data('indent-level');
-      var targetUrl = $(this).attr('href');
-      if (targetUrl !== '#') {
-        trackEvent(
-          this,
-          'Navigation',
-          'Click',
-          `Tier ${indentLevel}: ${targetUrl}`
-        );
-      }
-    });
-
   });
 
 }(window, document, window.goldSimWeb = window.goldSimWeb || {}, jQuery));

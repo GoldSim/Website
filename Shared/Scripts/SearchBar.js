@@ -18,17 +18,6 @@
   $(document).ready(function () {
 
     /**
-     * Track site search queries
-     */
-    var
-      isSearchTracked           = false,
-      query                     = getQuerystringValue('SearchText');
-    if (isSearchTracked === false && query.length) {
-      ga('send', 'event', 'Site Search', 'Search', query);
-      isSearchTracked = true;
-    }
-
-    /**
      * Capture search button trigger, set open/closed state
      */
     $('.search.form .buttons button').mousedown(function (event) {
@@ -47,16 +36,5 @@
     });
 
   });
-
-  /**
-   * Determine and return the value for the requested querystring parameter
-   */
-  function getQuerystringValue(parameter) {
-    parameter = String(parameter).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    var
-      regex = new RegExp(`[\\?&]${parameter}=([^&#]*)`),
-      results = regex.exec(location.search);
-    return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
-  }
 
 }(window, document, window.goldSimWeb = window.goldSimWeb || {}, jQuery));

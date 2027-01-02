@@ -104,9 +104,6 @@ namespace GoldSim.Web.Areas.Courses.Components {
             Secure              = true
           }
         );
-        navigationViewModel.TrackingEvents.Add(
-          new("Courses", isCourseNowComplete? "EndCourse" : "StartCourse", CurrentTopic.Key)
-        );
         navigationViewModel.CourseTrackingEvents.Add(
           new(isCourseNowComplete? "course_end" : "course_start", CurrentTopic.Key)
         );

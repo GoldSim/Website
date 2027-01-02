@@ -34,17 +34,6 @@
     @await RenderSectionAsync("Head", false)
     @* Use the same connection string as the server-side telemetry *@
     @Html.Raw(JavaScriptSnippet.FullScript)
-    <script>
-      /**
-       * Initialize Google Analytics
-       */
-      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-      ga('create', 'UA-2082450-1', 'auto');
-      ga('send', 'pageview');
-    </script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-6DX068ZQ00"></script>
     <script>
@@ -197,26 +186,27 @@
     }
 
     <!-- jQuery -->
-    <script defer src="/Shared/Scripts/Vendor/jQuery/jquery.min.js"></script>
+    <script defer src="/Shared/Scripts/Vendor/jQuery/jquery.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Views/jQuery.Compatibility.js" asp-append-version="true"></script>
 
     <!-- Foundation -->
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.core.min.js"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.core.min.js" asp-append-version="true"></script>
 
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.keyboard.min.js"></script>
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.box.min.js"></script>
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.nest.min.js"></script>
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.touch.min.js"></script>
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.dropdownMenu.min.js"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.keyboard.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.box.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.nest.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.touch.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.dropdownMenu.min.js" asp-append-version="true"></script>
 
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.mediaQuery.min.js"></script>
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.triggers.min.js"></script>
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.offcanvas.min.js"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.mediaQuery.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.motion.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.offcanvas.min.js" asp-append-version="true"></script>
 
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.accordionMenu.min.js"></script>
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.sticky.min.js"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.accordionMenu.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.sticky.min.js" asp-append-version="true"></script>
 
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.imageLoader.min.js"></script>
-    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.equalizer.min.js"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.util.imageLoader.min.js" asp-append-version="true"></script>
+    <script defer src="/Shared/Scripts/Vendor/ZURB/Plugins/foundation.equalizer.min.js" asp-append-version="true"></script>
 
     <script>
       var loadDeferredStyles = function () {
