@@ -59,6 +59,7 @@ const dependencies = {
                                     'node_modules/mathjax/tex-chtml.js',
                                     '!node_modules/mathjax/sre/*.{mjs,mts}'
                                   ],
+    'MathJaxFont'               : 'node_modules/@mathjax/mathjax-newcm-font/{chtml.js,chtml/**,svg.js,svg/**}',
     'OwlCarousel'               : 'node_modules/owl.carousel/dist/*.js',
     'ZURB'                      : 'node_modules/foundation-sites/dist/js/**/*.min.*',
   },
