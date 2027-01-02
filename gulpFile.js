@@ -15,7 +15,6 @@ const   sass                    = require('gulp-sass')(require('sass')),
         postCss                 = require("gulp-postcss"),
         autoPrefixer            = require("autoprefixer"),
         cssNano                 = require("cssnano"),
-        sourceMaps              = require("gulp-sourcemaps"),
         jshint                  = require('gulp-jshint'),
         uglify                  = require('gulp-uglify');
 
@@ -89,10 +88,9 @@ else {
 | Compiles the SCSS files, including views, and moves them to the build directory.
 \-----------------------------------------------------------------------------------------------------------------------------*/
 function scssTask() {
-  return src(files.scss, { base: 'Shared/Styles' })
+  return src(files.scss, { base: 'Shared/Styles', sourcemaps: true })
     //.pipe(autoPrefixer({ browsers: ['last 2 versions', 'safari 5', 'ie 8', 'ie 9', 'opera 12.1', 'ios 6', 'android 4'] }))
     //.pipe(sassUnicode())
-    .pipe(sourceMaps.init())
     .pipe(sass({
       loadPaths: [
         './Shared/Styles',
@@ -106,8 +104,7 @@ function scssTask() {
       autoPrefixer(),
       cssNano()
     ]))
-    .pipe(sourceMaps.write('.'))
-    .pipe(dest(`${outputDir}/Shared/Styles/`));
+    .pipe(dest(`${outputDir}/Shared/Styles/`, { sourcemaps: '.' }));
 }
 
 /*==============================================================================================================================
@@ -116,15 +113,13 @@ function scssTask() {
 | Minimizes JavaScript files as part of production process.
 \-----------------------------------------------------------------------------------------------------------------------------*/
 function jsTask() {
-  return src(files.js, { base: 'Shared/Scripts' })
+  return src(files.js, { base: 'Shared/Scripts', sourcemaps: true })
     //.pipe(jshint('.jshintrc'))
-    .pipe(sourceMaps.init())
     .pipe(jshint())
     .pipe(jshint.reporter('default'))
     .pipe(concat('Scripts.js'))
     .pipe(uglify())
-    .pipe(sourceMaps.write('.'))
-    .pipe(dest(`${outputDir}/Shared/Scripts/`));
+    .pipe(dest(`${outputDir}/Shared/Scripts/`, { sourcemaps: '.' }));
 }
 
 /*==============================================================================================================================
@@ -133,13 +128,11 @@ function jsTask() {
 | Minimizes JavaScript files associated with views as part of production process.
 \-----------------------------------------------------------------------------------------------------------------------------*/
 function jsViewsTask() {
-  return src(files.jsViews)
-    .pipe(sourceMaps.init())
+  return src(files.jsViews, { sourcemaps: true })
     .pipe(jshint())
     .pipe(jshint.reporter('default'))
     .pipe(uglify())
-    .pipe(sourceMaps.write('.'))
-    .pipe(dest(`${outputDir}/Shared/Scripts/Views/`));
+    .pipe(dest(`${outputDir}/Shared/Scripts/Views/`, { sourcemaps: '.' }));
 }
 
 /*==============================================================================================================================
