@@ -53,6 +53,7 @@
     "decode-uri-component": "^0.5.1",
     "yaml": "^2.8.3",
     "es5-ext": "^0.10.63",
-    "postcss": "^8.5.35"
+    "postcss": "^8.5.35",
+    "domutils": "^4.1.0"
   }
 }
