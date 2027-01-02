@@ -18,10 +18,6 @@ button {
     height                      : 1.5rem;
     color                       : $palette-black;
   }
-  &.close-button {
-    @include disable-mouse-outline;
-    outline-width               : 0;
-  }
 }
 
 //----------------------------------------------------------------------------------------------

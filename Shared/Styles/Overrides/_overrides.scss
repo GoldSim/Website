@@ -15,12 +15,3 @@
 // @import "hacks";
 @import 'foundationSettings';
 @import 'variables';
-
-//----------------------------------------------------------------------------------------------
-// ZURB FOUNDATION
-//----------------------------------------------------------------------------------------------
-* {
-  @include disable-mouse-outline;
-  outline-width                 : 0;
-  outline-color                 : transparent;
-}
