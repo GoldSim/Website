@@ -28,7 +28,7 @@ CKEDITOR.editorConfig = function(config) {
   config.contentsCss            = '/Shared/Styles/Views/CkEditor.css';
   config.disableNativeSpellChecker = false;
   config.extraPlugins           = 'mathjax';
-  config.mathJaxLib             = '//cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML';
+  config.mathJaxLib             = '//cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_HTML';
   config.toolbar                = [
     {
       name                      : 'document',
