@@ -25,7 +25,6 @@ CKEDITOR.editorConfig = function(config) {
   config.resize_maxWidth        = '800';
   config.fillEmptyBlocks        = false;
   config.shiftEnterMode         = CKEDITOR.ENTER_BR;
-  config.contentsCss            = '/Shared/Styles/Views/CkEditor.css';
   config.disableNativeSpellChecker = false;
   config.extraPlugins           = 'mathjax';
   config.mathJaxLib             = '//cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_HTML';
