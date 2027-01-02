@@ -20,11 +20,9 @@
 
   <ItemGroup>
     <PackageReference Include="EPPlus" Version="[4.5.3.3,5)" />
-
     <!-- EPPlus 4.5.3.3 depends on System.Drawing.Common 4.7.0, which has a critical advisory (GHSA-rxg9-xrhp-64gj) fixed in
          4.7.2. EPPlus 5 and later require a commercial license, so the patched version of the dependency is pinned instead. -->
     <PackageReference Include="System.Drawing.Common" Version="4.7.3" />
-
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <PackageReference Include="Postmark" Version="5.4.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
@@ -32,6 +30,9 @@
     <PackageReference Include="OnTopic.Editor.AspNetCore.All" Version="5.2.0" />
     <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="3.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
+    <!-- Microsoft.Data.SqlClient 8.0.0 and Microsoft.IdentityModel.Tokens 8.19.2 depend on Microsoft.Bcl.Cryptography 10.0.15,
+         which has a high advisory (GHSA-jhxf-6qff-p2jg) fixed in 10.0.16. This can be removed once they require it. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
