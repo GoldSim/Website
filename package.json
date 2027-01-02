@@ -47,7 +47,6 @@
   "overrides": {
     "lodash": "^4.18.0",
     "minimatch": "^3.1.3",
-    "postcss": "^8.5.35",
     "domutils": "^4.1.0"
   }
 }
