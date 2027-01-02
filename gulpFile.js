@@ -53,12 +53,10 @@ const files = {
 const dependencies = {
   'Scripts': {
     'DashJS'                    : 'node_modules/dashjs/dist/modern/umd/dash.mediaplayer.*',
-    'GreenSock'                 : 'node_modules/gsap/dist/**',
     'jQuery'                    : 'node_modules/jquery/dist/*.*',
     'jQueryValidation'          : 'node_modules/jquery-validation/dist/jquery.validate.min.js',
     'jQueryValidationUnobtrusive': 'node_modules/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js',
     'OwlCarousel'               : 'node_modules/owl.carousel/dist/*.js',
-    'ScrollMagic'               : 'node_modules/scrollmagic/scrollmagic/minified/**',
     'ZURB'                      : 'node_modules/foundation-sites/dist/js/**/*.min.*',
   },
   'Styles': {
