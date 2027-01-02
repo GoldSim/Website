@@ -50,6 +50,7 @@ const files = {
 const dependencies = {
   'Scripts': {
     'DashJS'                    : 'node_modules/dashjs/dist/modern/umd/dash.mediaplayer.*',
+    'DataTables'                : 'node_modules/datatables.net/js/dataTables.min.js',
     'jQuery'                    : 'node_modules/jquery/dist/*.*',
     'jQueryValidation'          : 'node_modules/jquery-validation/dist/jquery.validate.min.js',
     'jQueryValidationUnobtrusive': 'node_modules/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js',
@@ -57,6 +58,7 @@ const dependencies = {
     'ZURB'                      : 'node_modules/foundation-sites/dist/js/**/*.min.*',
   },
   'Styles': {
+    'DataTables'                : 'node_modules/datatables.net-dt/css/dataTables.dataTables.min.css',
     'OwlCarousel'               : 'node_modules/owl.carousel/dist/assets/*.*'
   },
   'Fonts': {
