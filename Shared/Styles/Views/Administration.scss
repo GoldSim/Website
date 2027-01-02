@@ -28,17 +28,19 @@
 // TABLES
 //----------------------------------------------------------------------------------------------
 /* Requests Table */
-div.dataTables_wrapper {
+div.dt-container {
   padding-top                   : 25px;
 }
 
-.dataTables_filter {
+.dt-search {
   display                       : none;
 }
 
-.dataTables_wrapper .dataTables_paginate {
+.dt-container .dt-paging {
 
-  .paginate_button {
+  padding-top                   : 15px;
+
+  .dt-paging-button {
     border-radius               : 0;
     padding                     : 0.25em 0.5em;
 
@@ -59,25 +61,16 @@ div.dataTables_wrapper {
 
   }
 
-  &.paging_simple_numbers {
-    padding-top                 : 15px;
-  }
-
 }
 
 table.dataTable thead {
+  --dt-order-arrow_color        : #{$palette-white};
+  --dt-order-arrow_color-current: #{$palette-white};
+  --dt-order-arrow_opacity      : 0.35;
+  --dt-order-arrow_opacity-current: 1;
   th,
   td {
     padding                     : 10px;
-  }
-  .sorting {
-    background-image            : url('/Images/Icons/Sort.Both.png');
-  }
-  .sorting_asc {
-    background-image            : url('/Images/Icons/Sort.Ascending.png');
-  }
-  .sorting_desc {
-    background-image            : url('/Images/Icons/Sort.Descending.png');
   }
 }
 

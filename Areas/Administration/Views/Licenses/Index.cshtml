@@ -2,7 +2,7 @@
 @using System.Globalization
 
 @section Head {
-  <link href="//cdn.datatables.net/1.10.11/css/jquery.dataTables.min.css" rel="stylesheet" />
+  <link href="~/Shared/Styles/Vendor/DataTables/dataTables.dataTables.min.css" rel="stylesheet" asp-append-version="true" />
   <link href="~/Shared/Styles/Views/Administration.css" rel="stylesheet" asp-append-version="true" />
 }
 
@@ -36,10 +36,10 @@
           <thead>
             <tr>
               <th data-filterable="false" data-sortable="false"><input type="checkbox" name="selectAllRecords" value="1" id="SelectAllRecords" /></th>
-              <th data-filterable="true" data-sortable="true" class="sorting Header"><span class="Sort Label">Name</span></th>
+              <th data-filterable="true" data-sortable="true" class="Header"><span class="Sort Label">Name</span></th>
               <th data-filterable="false" data-sortable="false" class="Header"><span class="Sort Label">Organization</span></th>
-              <th data-filterable="true" data-sortable="true" class="sorting Header"><span class="Sort Label">Type</span></th>
-              <th data-filterable="true" data-sortable="true" data-direction="asc" class="sorting_asc Header"><span class="Sort Label">Date Received</span></th>
+              <th data-filterable="true" data-sortable="true" class="Header"><span class="Sort Label">Type</span></th>
+              <th data-filterable="true" data-sortable="true" data-direction="asc" class="Header"><span class="Sort Label">Date Received</span></th>
             </tr>
           </thead>
           <tbody>
@@ -49,7 +49,7 @@
                 <td><a href="@($"/OnTopic/Edit{request.WebPath}")">@request.FirstName @request.LastName</a></td>
                 <td>@request.Organization</td>
                 <td>@request.GetType().Name.Replace("FormTopicViewModel", "")</td>
-                <td>@request.LastModified.ToString("MM/dd/yyyy hh:mm:ss tt", CultureInfo.InvariantCulture)</td>
+                <td data-order="@request.LastModified.ToString("o", CultureInfo.InvariantCulture)">@request.LastModified.ToString("MM/dd/yyyy hh:mm:ss tt", CultureInfo.InvariantCulture)</td>
               </tr>
             }
           </tbody>
@@ -73,13 +73,14 @@
 }
 
 @section Scripts {
-  <script defer src="//cdn.datatables.net/1.10.11/js/jquery.dataTables.min.js"></script>
+  <script defer src="~/Shared/Scripts/Vendor/DataTables/dataTables.min.js" asp-append-version="true"></script>
   <script defer src="~/Shared/Scripts/Views/Administration.js" asp-append-version="true"></script>
 }
 
 @section InlineScript {
   $('table[id*="Records"]').DataTable({
     pageLength                  : 75,
+    pagingType                  : 'simple_numbers',
     //'paging'                  : false,
     lengthMenu                  : [[10, 25, 50, -1], [10, 25, 50, "All"]],
     order                       : [[4, 'asc']],
