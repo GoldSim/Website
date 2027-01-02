@@ -34,7 +34,7 @@
     "gulp-jshint": "^2.1.0",
     "gulp-postcss": "^10.0.0",
     "gulp-sass": "^6.0.1",
-    "gulp-uglify": "^3.0.2",
+    "gulp-terser": "^2.1.0",
     "jquery": "^4.1.0",
     "jquery-validation": "^1.23.0",
     "jquery-validation-unobtrusive": "^4.0.0",

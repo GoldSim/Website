@@ -16,7 +16,7 @@ const   sass                    = require('gulp-sass')(require('sass')),
         autoPrefixer            = require("autoprefixer"),
         cssNano                 = require("cssnano"),
         jshint                  = require('gulp-jshint'),
-        uglify                  = require('gulp-uglify');
+        terser                  = require('gulp-terser');
 
 /*==============================================================================================================================
 | VARIABLES
@@ -118,7 +118,7 @@ function jsTask() {
     .pipe(jshint())
     .pipe(jshint.reporter('default'))
     .pipe(concat('Scripts.js'))
-    .pipe(uglify())
+    .pipe(terser())
     .pipe(dest(`${outputDir}/Shared/Scripts/`, { sourcemaps: '.' }));
 }
 
@@ -131,7 +131,7 @@ function jsViewsTask() {
   return src(files.jsViews, { sourcemaps: true })
     .pipe(jshint())
     .pipe(jshint.reporter('default'))
-    .pipe(uglify())
+    .pipe(terser())
     .pipe(dest(`${outputDir}/Shared/Scripts/Views/`, { sourcemaps: '.' }));
 }
 
